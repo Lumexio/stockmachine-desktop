@@ -90,3 +90,8 @@ Navigate to the project directory:
 Start the application:
 ```bash
 npm start
+```
+
+## Contributing
+
+Fork the repository and create a focused branch. Install with `npm ci`, run `npm test`, and package with `npm run package-linux` (or the platform-specific package command) before opening a pull request. Keep Electron APIs behind the preload bridge, preserve offline IndexedDB behavior, and update all five locale files when user-facing text changes.
