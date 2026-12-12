@@ -50,42 +50,7 @@
       </v-card-text>
     </v-card>
 
-    <!-- Password Change Section -->
-    <v-card v-if="auth.isAuthenticated" class="mb-6">
-      <v-card-title class="text-h6 pa-4">Security & Password</v-card-title>
-      <v-divider />
-      <v-card-text class="pa-4">
-        <v-form @submit.prevent="changePassword">
-          <v-row class="ga-3 mb-2">
-            <v-col cols="12" sm="6">
-              <v-text-field
-                v-model="passwordForm.newPassword"
-                label="New Password"
-                type="password"
-                variant="outlined"
-                density="comfortable"
-                hide-details
-              />
-            </v-col>
-            <v-col cols="12" sm="6">
-              <v-text-field
-                v-model="passwordForm.confirmPassword"
-                label="Confirm New Password"
-                type="password"
-                variant="outlined"
-                density="comfortable"
-                hide-details
-              />
-            </v-col>
-          </v-row>
-          <div class="d-flex ga-3 flex-wrap mt-4">
-            <v-btn color="primary" variant="tonal" type="submit" :loading="savingPassword">
-              Update Password
-            </v-btn>
-          </div>
-        </v-form>
-      </v-card-text>
-    </v-card>
+    <ChangePasswordCard v-if="auth.isAuthenticated" class="mb-6" />
 
     <!-- Plan & Subscription (Stripe Integration) -->
     <v-card v-if="auth.isAuthenticated" class="mb-6 elevation-1">
@@ -320,6 +285,7 @@ import { useAuthStore } from '@/store/auth';
 import { apiFetch } from '@/api/custom-fetch';
 import { getQueueLength, clearAllQueued } from '@/api/indexeddb';
 import CheckoutModal from './CheckoutModal.vue';
+import ChangePasswordCard from '@/components/auth/ChangePasswordCard.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -327,7 +293,6 @@ const i18n = useI18nStore();
 const auth = useAuthStore();
 
 const savingProfile = ref(false);
-const savingPassword = ref(false);
 const checkoutModalOpen = ref(false);
 const checkoutClientSecret = ref<string | null>(null);
 const activeTargetPlan = ref<'pro' | 'max' | null>(null);
@@ -343,17 +308,14 @@ const invitePreviewUrl = ref('');
 const inviteError = ref('');
 const inviteForm = ref({ email: '', role: 'member' });
 
+// Only a photo the user picked or cleared is sent, so a failed profile load can never erase it.
+const photoChanged = ref(false);
 const profileForm = ref({
   name: auth.user?.name || '',
   photo_url: '',
 });
 
 const photoFile = ref<File[]>([]);
-
-const passwordForm = ref({
-  newPassword: '',
-  confirmPassword: '',
-});
 
 const userInitials = computed(() => {
   const name = auth.user?.name || '';
@@ -411,7 +373,7 @@ async function applyUpgradeAfterCheckout(targetPlan: 'pro' | 'max', targetAccoun
 
 async function fetchProfile() {
   try {
-    const me = (await apiFetch('/auth/me')) as { name?: string; photo_url?: string };
+    const me = ((await apiFetch('/auth/me')) as { data?: { name?: string; photo_url?: string } }).data;
     if (me) {
       profileForm.value.name = me.name || auth.user?.name || '';
       profileForm.value.photo_url = me.photo_url || '';
@@ -441,12 +403,14 @@ function onFileChange(event: Event) {
         const ctx = canvas.getContext('2d');
         ctx?.drawImage(img, 0, 0, width, height);
         profileForm.value.photo_url = canvas.toDataURL('image/jpeg', 0.6);
+        photoChanged.value = true;
       };
       img.src = e.target?.result as string;
     };
     reader.readAsDataURL(file);
   } else {
     profileForm.value.photo_url = '';
+    photoChanged.value = true;
   }
 }
 
@@ -464,36 +428,17 @@ async function fetchTeamMembers() {
 async function updateProfile() {
   savingProfile.value = true;
   try {
+    const { name, photo_url } = profileForm.value;
     await apiFetch('/auth/profile', {
       method: 'POST',
-      body: JSON.stringify(profileForm.value),
+      body: JSON.stringify(photoChanged.value ? { name, photo_url } : { name }),
     });
+    photoChanged.value = false;
     await auth.fetchUser();
   } catch (e) {
     console.error(e);
   } finally {
     savingProfile.value = false;
-  }
-}
-
-async function changePassword() {
-  if (passwordForm.value.newPassword !== passwordForm.value.confirmPassword) {
-    alert('Passwords do not match');
-    return;
-  }
-  savingPassword.value = true;
-  try {
-    await apiFetch('/auth/change-password', {
-      method: 'POST',
-      body: JSON.stringify({ newPassword: passwordForm.value.newPassword }),
-    });
-    passwordForm.value.newPassword = '';
-    passwordForm.value.confirmPassword = '';
-    alert('Password updated successfully');
-  } catch (e) {
-    console.error(e);
-  } finally {
-    savingPassword.value = false;
   }
 }
 

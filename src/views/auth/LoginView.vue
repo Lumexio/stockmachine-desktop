@@ -33,10 +33,13 @@
             class="mb-1"
           />
           <div class="d-flex justify-end mb-4">
-            <v-btn variant="text" size="x-small">
+            <v-btn variant="text" size="x-small" data-test="forgot-password" @click="forgotOpen = true">
               {{ i18n.t('auth.forgotPassword') }}
             </v-btn>
           </div>
+          <v-alert v-if="notice" type="success" density="compact" class="mb-4" closable @click:close="notice = ''">
+            {{ notice }}
+          </v-alert>
           <v-alert
             v-if="error"
             type="error"
@@ -71,6 +74,10 @@
         </v-btn>
       </v-card-actions>
     </v-card>
+
+    <v-dialog v-model="forgotOpen" max-width="440">
+      <ForgotPasswordCard :initial-email="email" @close="forgotOpen = false" @done="onPasswordReset" />
+    </v-dialog>
 
     <!-- Invite Code Dialog -->
     <v-dialog v-model="inviteModalOpen" max-width="400">
@@ -124,8 +131,9 @@
   import { useAuthStore } from '../../store/auth';
   import { useI18nStore } from '../../store/i18n';
   import { apiFetch } from '../../api/custom-fetch';
-  import { getAll, clearAll } from '../../api/indexeddb';
+  import { getAll, clearAll, clearAllQueued } from '../../api/indexeddb';
   import * as XLSX from 'xlsx';
+  import ForgotPasswordCard from '../../components/auth/ForgotPasswordCard.vue';
 
   const router = useRouter();
   const auth = useAuthStore();
@@ -137,6 +145,16 @@
   const showPassword = ref(false);
   const loading = ref(false);
   const error = ref(null);
+  const notice = ref('');
+  const forgotOpen = ref(false);
+
+  function onPasswordReset(resetEmail) {
+    forgotOpen.value = false;
+    email.value = resetEmail;
+    password.value = '';
+    error.value = null;
+    notice.value = i18n.t('auth.reset.success');
+  }
 
   const inviteModalOpen = ref(false);
   const inviteCodeInput = ref('');
@@ -200,14 +218,24 @@
     loading.value = true;
     error.value = null;
     try {
-      await clearAll('products'); // Optional: cleanup other tables too
       await auth.login(email.value, password.value);
+      // Only after a successful login: a failed attempt must not wipe the offline workspace.
+      await clearAll('products');
+      // Another account's queued changes must not be sent with this account's token.
+      if (auth.queueOwnerId !== null && auth.queueOwnerId !== auth.user?.id) await clearAllQueued();
+      auth.queueOwnerId = auth.user?.id ?? null;
       router.push(router.currentRoute.value.query.redirect || '/');
     } catch (e) {
-      error.value =
-        e.message.includes('401') || e.message.includes('Invalid')
-          ? i18n.t('auth.invalidCredentials')
-          : e.message;
+      if (e.message === 'PASSWORD_RESET_REQUIRED') {
+        // Account from before the move off Appwrite whose old password can no longer be checked.
+        error.value = i18n.t('auth.resetRequired');
+        forgotOpen.value = true;
+      } else {
+        error.value =
+          e.message.includes('401') || e.message.includes('Invalid')
+            ? i18n.t('auth.invalidCredentials')
+            : e.message;
+      }
     } finally {
       loading.value = false;
       conflictModalOpen.value = false;

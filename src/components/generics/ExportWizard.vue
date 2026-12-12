@@ -33,6 +33,7 @@ import { ref, computed } from 'vue';
 import * as XLSX from 'xlsx';
 import { useAuthStore } from '@/store/auth';
 import { apiFetch } from '@/api/custom-fetch';
+import { downloadSnapshotFile } from '@/utils/snapshot-file';
 
 const props = defineProps<{ modelValue: boolean }>();
 const emit = defineEmits(['update:modelValue']);
@@ -50,14 +51,7 @@ async function confirmExport() {
   error.value = '';
   try {
     if (format.value === 'json') {
-      const token = localStorage.getItem('sm_access_token');
-      const url = `${import.meta.env.VITE_API_URL}/snapshots/catalog?token=${token}`;
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `CometPocketMachinery_AllData.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      await downloadSnapshotFile('CometPocketMachinery_AllData.json');
     } else {
       const res = await apiFetch(`/snapshots/catalog`) as any;
       const data = res.data || res;

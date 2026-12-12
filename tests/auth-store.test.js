@@ -290,6 +290,23 @@ describe('Auth Store (useAuthStore)', () => {
       const authStore = useAuthStore();
       authStore.accessToken = 'valid-token';
       authStore.user = { id: 3, name: 'Alice', email: 'a@a.com', role: 'user', org_id: 12 };
+      authStore.currentLocationId = 302;
+
+      global.fetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ data: [{ id: 301, name: 'Loc 301', org_id: 12 }, { id: 302, name: 'Loc 302', org_id: 12 }] }),
+      });
+
+      await authStore.fetchLocations();
+
+      expect(authStore.locations.length).toBe(2);
+      expect(authStore.currentLocationId).toBe(302);
+    });
+
+    it('replaces a stored location that no longer exists', async () => {
+      const authStore = useAuthStore();
+      authStore.accessToken = 'valid-token';
+      authStore.user = { id: 3, name: 'Alice', email: 'a@a.com', role: 'user', org_id: 12 };
       authStore.currentLocationId = 999;
 
       global.fetch.mockResolvedValueOnce({
@@ -299,8 +316,7 @@ describe('Auth Store (useAuthStore)', () => {
 
       await authStore.fetchLocations();
 
-      expect(authStore.locations.length).toBe(1);
-      expect(authStore.currentLocationId).toBe(999);
+      expect(authStore.currentLocationId).toBe(301);
     });
 
     it('should do nothing in fetchLocations if accessToken or user org_id is missing', async () => {
@@ -362,8 +378,13 @@ describe('Auth Store (useAuthStore)', () => {
       authStore.user = { id: 1, name: 'Test', email: 't@t.com', role: 'user', org_id: 1 };
       authStore.isOfflineMode = false;
       authStore.pendingInviteCode = 'INV-123';
+      authStore.currentLocationId = 7;
+      authStore.locations = [{ id: 7, name: 'Main', org_id: 1 }];
 
       authStore.logout();
+
+      expect(authStore.currentLocationId).toBeNull(); // F-005: next user must not write into location 7
+      expect(authStore.locations).toEqual([]);
 
       expect(authStore.accessToken).toBeNull();
       expect(authStore.refreshToken).toBeNull();
@@ -396,6 +417,10 @@ describe('Auth Store (useAuthStore)', () => {
         }) // POST /invitations/accept
         .mockResolvedValueOnce({
           ok: true,
+          json: async () => ({ data: { access_token: 'token-for-new-org' } }),
+        }) // POST /auth/refresh
+        .mockResolvedValueOnce({
+          ok: true,
           json: async () => ({
             data: { id: 5, name: 'Invited User Updated', email: 'iu@example.com', role: 'member', org_id: 20 },
           }),
@@ -418,6 +443,56 @@ describe('Auth Store (useAuthStore)', () => {
 
       expect(authStore.pendingInviteCode).toBeNull();
       expect(authStore.user.role).toBe('member');
+    });
+  });
+
+  describe('joining an organisation (F-009 / F-014)', () => {
+    it('refreshes the token and loads the new organisation\'s locations after accepting', async () => {
+      const store = useAuthStore();
+      store.accessToken = 'old-token';
+      store.refreshToken = 'refresh';
+      store.pendingInviteCode = 'ABC123';
+      store.currentLocationId = 7;
+      const calls = [];
+      vi.stubGlobal('fetch', vi.fn(async (url) => {
+        calls.push(url);
+        if (url.endsWith('/auth/refresh')) return { ok: true, json: async () => ({ data: { access_token: 'new-token' } }) };
+        if (url.endsWith('/auth/me')) return { ok: true, json: async () => ({ data: { id: 1, name: 'B', email: 'b@x.io', role: 'member', org_id: 20 } }) };
+        if (url.includes('/locations')) return { ok: true, json: async () => ({ data: [{ id: 30, name: 'Main', org_id: 20 }] }) };
+        return { ok: true, json: async () => ({ data: {} }) };
+      }));
+
+      await store.processPendingInvite();
+
+      const refreshAt = calls.findIndex((u) => u.endsWith('/auth/refresh'));
+      const locationsAt = calls.findIndex((u) => u.includes('/organizations/20/locations'));
+      expect(refreshAt).toBeGreaterThan(-1);
+      expect(locationsAt).toBeGreaterThan(refreshAt);
+      expect(store.accessToken).toBe('new-token');
+      expect(store.currentLocationId).toBe(30);
+    });
+  });
+
+  describe('short-lived access tokens (backend F-011)', () => {
+    it('refreshes once and retries when loading the user gets a 401', async () => {
+      const store = useAuthStore();
+      store.accessToken = 'expired';
+      store.refreshToken = 'refresh';
+      const auths = [];
+      vi.stubGlobal('fetch', vi.fn(async (url, init = {}) => {
+        if (url.endsWith('/auth/refresh')) return { ok: true, status: 200, json: async () => ({ data: { access_token: 'fresh' } }) };
+        if (url.includes('/locations')) return { ok: true, status: 200, json: async () => ({ data: [] }) };
+        const auth = init.headers.Authorization;
+        auths.push(auth);
+        return auth === 'Bearer fresh'
+          ? { ok: true, status: 200, json: async () => ({ data: { id: 1, name: 'A', email: 'a@x.io', role: 'owner', org_id: 10 } }) }
+          : { ok: false, status: 401, json: async () => ({}) };
+      }));
+
+      await store.fetchUser();
+
+      expect(auths).toEqual(['Bearer expired', 'Bearer fresh']);
+      expect(store.user?.name).toBe('A');
     });
   });
 });

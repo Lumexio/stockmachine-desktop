@@ -1,7 +1,8 @@
 import { apiFetch } from '../api/custom-fetch';
 import {
   getAll,
-  update,
+  add,
+  remove,
   getAllQueued,
   dequeueOperation,
   incrementRetries,
@@ -13,7 +14,58 @@ import {
 } from '../api/indexeddb';
 import { eventBus } from './eventBus';
 
-const SYNC_STORES = ['products', 'categories', 'shelves', 'racks', 'status'];
+const SYNC_STORES = ['products', 'categories', 'shelves', 'racks', 'suppliers', 'status'];
+
+// Fields each backend Create/Update DTO accepts. The API rejects any other key
+// (forbidNonWhitelisted), and queued payloads are whole local rows.
+const DTO_FIELDS = {
+  products: ['name', 'description', 'barcode', 'quantity', 'category_id', 'shelve_id', 'rack_id', 'status_id',
+    'supplier_id', 'cost_price', 'selling_price', 'min_stock', 'foto_product'],
+  categories: ['name', 'description'],
+  shelves: ['name', 'description'],
+  racks: ['name', 'description', 'shelve_id'],
+  suppliers: ['name', 'contact_name', 'email', 'phone', 'address'],
+  status: ['name'],
+};
+
+/** Keep only DTO fields; empty text becomes null, which optional validators accept and '' does not. */
+export function toRequestBody(endpoint, row) {
+  const fields = DTO_FIELDS[endpoint] ?? Object.keys(row);
+  const body = {};
+  for (const key of fields) {
+    if (row[key] === undefined) continue;
+    body[key] = row[key] === '' ? null : row[key];
+  }
+  return body;
+}
+
+/** 4xx means the server will refuse this entry every time; 401 is handled by apiFetch, 408/429 are worth retrying. */
+function isFinalError(error) {
+  const status = Number(/^HTTP (\d{3})/.exec(error?.message ?? '')?.[1]);
+  return status >= 400 && status < 500 && ![401, 408, 429].includes(status);
+}
+
+/**
+ * Replace a cached store with the server's rows, keeping local rows that still have queued
+ * creates or updates so offline work is not wiped before it syncs.
+ */
+export async function refreshStore(store) {
+  const result = await apiFetch(`/${store}`);
+  const items = result.data ?? [];
+  const pendingIds = new Set(
+    (await getAllQueued())
+      .filter((q) => q.endpoint === store && (q.operation === 'create' || q.operation === 'update'))
+      .map((q) => q.localId ?? q.payload?.id),
+  );
+  for (const item of await getAll(store)) {
+    if (pendingIds.has(item.id)) continue;
+    try { await remove(store, item.id); } catch { /* ignore */ }
+  }
+  for (const item of items) {
+    if (pendingIds.has(item.id)) continue;
+    try { await add(store, item); } catch { /* ignore */ }
+  }
+}
 
 /** Resolve a potentially-local ID against the id_map. */
 async function resolveId(endpoint, id) {
@@ -31,6 +83,7 @@ async function resolvePayloadIds(payload) {
     shelve_id: 'shelves',
     rack_id: 'racks',
     status_id: 'status',
+    supplier_id: 'suppliers',
   };
   const resolved = { ...payload };
   for (const [field, endpoint] of Object.entries(FK_MAP)) {
@@ -41,11 +94,19 @@ async function resolvePayloadIds(payload) {
   return resolved;
 }
 
+let running = null;
+
 /**
- * Run the sync queue against the backend.
+ * Run the sync queue against the backend. Calls made while a sync is running share it:
+ * two concurrent runs would read the same queue and post each stock movement twice.
  * Emits 'syncComplete' on eventBus when done.
  */
-export async function runSync() {
+export function runSync() {
+  if (!running) running = syncQueue().finally(() => { running = null; });
+  return running;
+}
+
+async function syncQueue() {
   const queue = await getAllQueued();
   if (queue.length === 0) return;
 
@@ -53,14 +114,14 @@ export async function runSync() {
   const errors = [];
 
   for (const entry of queue) {
-    const { id: queueId, operation, endpoint, payload, localId } = entry;
+    const { id: queueId, operation, endpoint, payload, localId, locationId } = entry;
+    const headers = locationId ? { 'X-Location-Id': String(locationId) } : undefined;
     try {
       if (operation === 'create') {
-        const resolved = await resolvePayloadIds(payload);
-        // Remove internal fields before sending
-        const { _unsynced, ...body } = resolved;
+        const body = toRequestBody(endpoint, await resolvePayloadIds(payload));
         const result = await apiFetch(`/${endpoint}`, {
           method: 'POST',
+          headers,
           body: JSON.stringify(body),
         });
         const backendId = result.data?.id;
@@ -74,20 +135,21 @@ export async function runSync() {
           }
         }
       } else if (operation === 'update') {
-        const resolved = await resolvePayloadIds(payload);
-        const backendId = await resolveId(endpoint, resolved.id);
-        const { _unsynced, ...body } = resolved;
+        const backendId = await resolveId(endpoint, payload.id);
+        const body = toRequestBody(endpoint, await resolvePayloadIds(payload));
         await apiFetch(`/${endpoint}/${backendId}`, {
           method: 'PUT',
-          body: JSON.stringify({ ...body, id: backendId }),
+          headers,
+          body: JSON.stringify(body),
         });
       } else if (operation === 'delete') {
         const backendId = await resolveId(endpoint, payload.id);
-        await apiFetch(`/${endpoint}/${backendId}`, { method: 'DELETE' });
+        await apiFetch(`/${endpoint}/${backendId}`, { method: 'DELETE', headers });
       } else if (operation === 'entry' || operation === 'withdrawal') {
         const backendId = await resolveId(endpoint, payload.id);
         await apiFetch(`/${endpoint}/${backendId}/${operation}`, {
           method: 'POST',
+          headers,
           body: JSON.stringify({
             quantity: payload.quantity,
             notes: payload.notes,
@@ -98,8 +160,8 @@ export async function runSync() {
       await dequeueOperation(queueId);
       synced++;
     } catch (e) {
-      if (e.message.includes('402') || e.message.includes('403')) {
-        await dequeueOperation(queueId); // ponytail: terminal failure on plan limits, drop from queue
+      if (isFinalError(e)) {
+        await dequeueOperation(queueId); // rejected for good (validation, plan limit, permission): report and drop
       } else {
         await incrementRetries(queueId);
       }
@@ -109,21 +171,7 @@ export async function runSync() {
 
   // Refresh IndexedDB cache from backend after sync
   try {
-    await Promise.all(
-      SYNC_STORES.map(async (store) => {
-        const result = await apiFetch(`/${store}`);
-        const items = result.data ?? [];
-        // Clear and repopulate the store
-        const db = await import('../api/indexeddb');
-        const current = await getAll(store);
-        for (const item of current) {
-          try { await db.remove(store, item.id); } catch { /* ignore */ }
-        }
-        for (const item of items) {
-          try { await db.add(store, item); } catch { /* ignore */ }
-        }
-      })
-    );
+    await Promise.all(SYNC_STORES.map(refreshStore));
 
     // Sync operation history
     try {
@@ -141,7 +189,8 @@ export async function runSync() {
       console.error('Failed to sync operation history:', e);
     }
 
-    await clearAllIdMaps();
+    // Entries still queued may refer to local ids, so keep the map until the queue is empty.
+    if ((await getQueueLength()) === 0) await clearAllIdMaps();
   } catch { /* cache refresh is best-effort */ }
 
   eventBus.emit('refreshData');
