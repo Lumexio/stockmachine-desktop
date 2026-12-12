@@ -229,7 +229,31 @@ export default {
     "organization": "Organization",
     "orgDesc": "Multi-location inventory for teams",
     "forgotPassword": "Forgot password?",
-    "error": "Error"
+    "error": "Error",
+    "resetRequired": "For security, please set a new password. We'll email you a code.",
+    "reset": {
+      "title": "Reset password",
+      "intro": "Enter your account email and we'll send you a reset code.",
+      "sendCode": "Send code",
+      "codeSent": "If that email has an account, we sent it a code. It expires in 30 minutes.",
+      "code": "Reset code",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "submit": "Set new password",
+      "success": "Password updated. You can log in now.",
+      "mismatch": "Passwords do not match",
+      "tooShort": "Use at least 8 characters",
+      "invalidCode": "Invalid or expired code",
+      "resend": "Send a new code",
+      "failed": "Something went wrong. Try again."
+    },
+    "changePassword": {
+      "title": "Security & Password",
+      "currentPassword": "Current password",
+      "submit": "Update password",
+      "success": "Password updated successfully",
+      "wrongCurrent": "Current password is incorrect"
+    }
   },
   "settings": {
     "title": "Settings",
@@ -315,16 +339,5 @@ export default {
   },
   "": {
     "": "TODO: "
-  },
-  "refreshData": "TODO: refreshData",
-  "sync_queue": "TODO: sync_queue",
-  "a": "TODO: a",
-  "login": "TODO: login",
-  "offline": "TODO: offline",
-  "eventBus": "TODO: eventBus",
-  "done": "TODO: done",
-  "success": "TODO: success",
-  "closed": "TODO: closed",
-  "canvas": "TODO: canvas",
-  "2d": "TODO: 2d"
+  }
 };

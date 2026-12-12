@@ -178,6 +178,18 @@ describe('Custom Fetch / apiFetch (src/api/custom-fetch.js)', () => {
       await expect(apiFetch('/fail')).rejects.toThrow('HTTP 500');
     });
 
+    it('keeps the status and adds the backend message', async () => {
+      global.fetch.mockResolvedValueOnce({
+        ok: false,
+        status: 400,
+        json: async () => ({ statusCode: 400, message: 'Current password is incorrect' }),
+      });
+
+      await expect(apiFetch('/auth/change-password')).rejects.toThrow(
+        'HTTP 400: Current password is incorrect',
+      );
+    });
+
     it('should handle HTTP 404 error appropriately', async () => {
       global.fetch.mockResolvedValueOnce({
         ok: false,
@@ -289,7 +301,7 @@ describe('Custom Fetch / apiFetch (src/api/custom-fetch.js)', () => {
       expect(dispatchedEvents[0].type).toBe('auth:logout');
     });
 
-    it('should dispatch auth:logout and throw Session expired if retried request after refresh fails', async () => {
+    it('reports a failed retry after a good refresh as an error and stays logged in (F-012)', async () => {
       localStorageStore['auth'] = JSON.stringify({
         accessToken: 'old-token',
         refreshToken: 'valid-refresh',
@@ -309,9 +321,8 @@ describe('Custom Fetch / apiFetch (src/api/custom-fetch.js)', () => {
           status: 500,
         }); // Retried request returns 500
 
-      await expect(apiFetch('/protected')).rejects.toThrow('Session expired');
-      expect(dispatchedEvents.length).toBe(1);
-      expect(dispatchedEvents[0].type).toBe('auth:logout');
+      await expect(apiFetch('/protected')).rejects.toThrow('HTTP 500');
+      expect(dispatchedEvents.length).toBe(0);
     });
   });
 

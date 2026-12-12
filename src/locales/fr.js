@@ -223,7 +223,31 @@ export default {
     "organization": "Organisation",
     "orgDesc": "Inventaire multi-sites pour les équipes",
     "forgotPassword": "Mot de passe oublié ?",
-    "error": "Erreur"
+    "error": "Erreur",
+    "resetRequired": "Pour votre sécurité, définissez un nouveau mot de passe. Nous vous enverrons un code par e-mail.",
+    "reset": {
+      "title": "Réinitialiser le mot de passe",
+      "intro": "Saisissez l'e-mail de votre compte et nous vous enverrons un code de réinitialisation.",
+      "sendCode": "Envoyer le code",
+      "codeSent": "Si cet e-mail correspond à un compte, nous y avons envoyé un code. Il expire dans 30 minutes.",
+      "code": "Code de réinitialisation",
+      "newPassword": "Nouveau mot de passe",
+      "confirmPassword": "Confirmer le nouveau mot de passe",
+      "submit": "Enregistrer le nouveau mot de passe",
+      "success": "Mot de passe mis à jour. Vous pouvez vous connecter.",
+      "mismatch": "Les mots de passe ne correspondent pas",
+      "tooShort": "Utilisez au moins 8 caractères",
+      "invalidCode": "Code invalide ou expiré",
+      "resend": "Envoyer un nouveau code",
+      "failed": "Une erreur s'est produite. Réessayez."
+    },
+    "changePassword": {
+      "title": "Sécurité et mot de passe",
+      "currentPassword": "Mot de passe actuel",
+      "submit": "Mettre à jour le mot de passe",
+      "success": "Mot de passe mis à jour",
+      "wrongCurrent": "Le mot de passe actuel est incorrect"
+    }
   },
   "settings": {
     "title": "Paramètres",
@@ -308,16 +332,5 @@ export default {
   },
   "": {
     "": "TODO: "
-  },
-  "refreshData": "TODO: refreshData",
-  "sync_queue": "TODO: sync_queue",
-  "a": "TODO: a",
-  "login": "TODO: login",
-  "offline": "TODO: offline",
-  "eventBus": "TODO: eventBus",
-  "done": "TODO: done",
-  "success": "TODO: success",
-  "closed": "TODO: closed",
-  "canvas": "TODO: canvas",
-  "2d": "TODO: 2d"
+  }
 };

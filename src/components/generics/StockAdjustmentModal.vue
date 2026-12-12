@@ -84,6 +84,7 @@ const title = computed(() =>
 );
 
 async function submit() {
+  if (loading.value) return; // a double click would queue the same movement twice
   const { valid } = await formRef.value.validate();
   if (!valid || !props.product) return;
   loading.value = true;

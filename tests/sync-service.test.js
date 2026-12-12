@@ -12,7 +12,8 @@ import {
   clearAllIdMaps,
   saveIdMap,
 } from '../src/api/indexeddb';
-import { runSync } from '../src/utils/sync-service';
+import { runSync, refreshStore } from '../src/utils/sync-service';
+import { eventBus } from '../src/utils/eventBus';
 import { apiFetch } from '../src/api/custom-fetch';
 
 // Mock the network custom-fetch client
@@ -71,7 +72,7 @@ describe('Offline Sync Service', () => {
     // Verify apiFetch post request
     expect(apiFetch).toHaveBeenCalledWith('/products', expect.objectContaining({
       method: 'POST',
-      body: JSON.stringify({ name: 'Local Product', quantity: 10, id: localId }),
+      body: JSON.stringify({ name: 'Local Product', quantity: 10 }),
     }));
 
     // Queue should be processed and empty
@@ -105,7 +106,7 @@ describe('Offline Sync Service', () => {
 
     expect(apiFetch).toHaveBeenCalledWith('/products/12345', expect.objectContaining({
       method: 'PUT',
-      body: JSON.stringify({ id: 12345, name: 'Local Product Updated', quantity: 12 }),
+      body: JSON.stringify({ name: 'Local Product Updated', quantity: 12 }),
     }));
     expect(await getQueueLength()).toBe(0);
 
@@ -171,5 +172,81 @@ describe('Offline Sync Service', () => {
       body: JSON.stringify({ quantity: 2, notes: 'Damaged' }),
     }));
     expect(await getQueueLength()).toBe(0);
+  });
+
+  it('sends only the fields the API accepts, with empty text as null (F-002)', async () => {
+    apiFetch.mockResolvedValue({ data: [] });
+    await enqueueOperation({
+      operation: 'update',
+      endpoint: 'suppliers',
+      payload: { id: 7, name: 'Acme', email: '', org_id: 1, location_id: 2, created_at: 'x', updated_at: 'y', _unsynced: true },
+    });
+
+    await runSync();
+
+    expect(apiFetch).toHaveBeenCalledWith('/suppliers/7', expect.objectContaining({
+      method: 'PUT',
+      body: JSON.stringify({ name: 'Acme', email: null }),
+    }));
+  });
+
+  it('drops an entry the server rejects with a 4xx and reports it, but retries a 5xx (F-002)', async () => {
+    apiFetch.mockImplementation(async (path, options) => {
+      if (path === '/products' && options?.method === 'POST') throw new Error('HTTP 400: Product limit reached');
+      if (path === '/categories' && options?.method === 'POST') throw new Error('HTTP 503');
+      return { data: [] };
+    });
+    const done = new Promise((resolve) => eventBus.on('syncComplete', resolve));
+    await enqueueOperation({ operation: 'create', endpoint: 'products', payload: { name: 'P' }, localId: 1 });
+    await enqueueOperation({ operation: 'create', endpoint: 'categories', payload: { name: 'C' }, localId: 2 });
+
+    await runSync();
+
+    const queue = await getAllQueued();
+    expect(queue.map((q) => q.endpoint)).toEqual(['categories']);
+    const { errors } = await done;
+    expect(errors.map((e) => e.error)).toContain('HTTP 400: Product limit reached');
+  });
+
+  it('runs one sync at a time so a stock movement is posted once (F-001)', async () => {
+    let release;
+    const gate = new Promise((resolve) => { release = resolve; });
+    apiFetch.mockImplementation(async (path) => {
+      if (path === '/products/1/entry') await gate;
+      return { data: [] };
+    });
+    await enqueueOperation({ operation: 'entry', endpoint: 'products', payload: { id: 1, quantity: 3 } });
+
+    const first = runSync();
+    const second = runSync();
+    release();
+    await Promise.all([first, second]);
+
+    expect(apiFetch.mock.calls.filter(([path]) => path === '/products/1/entry')).toHaveLength(1);
+  });
+
+  it('keeps unsynced local rows when the cache is refreshed (F-003)', async () => {
+    const localId = await add('products', { name: 'Offline only', _unsynced: true });
+    await enqueueOperation({ operation: 'create', endpoint: 'products', payload: { name: 'Offline only' }, localId });
+    apiFetch.mockResolvedValue({ data: [{ id: 500, name: 'From server' }] });
+
+    await refreshStore('products');
+
+    const names = (await getAll('products')).map((p) => p.name).sort();
+    expect(names).toEqual(['From server', 'Offline only']);
+  });
+
+  it('replays a queued movement at the location it was made in (F-011)', async () => {
+    apiFetch.mockResolvedValue({ data: [] });
+    localStorage.setItem('auth', JSON.stringify({ currentLocationId: 1 }));
+    await enqueueOperation({ operation: 'withdrawal', endpoint: 'products', payload: { id: 9, quantity: 3 } });
+    localStorage.setItem('auth', JSON.stringify({ currentLocationId: 2 }));
+
+    await runSync();
+
+    expect(apiFetch).toHaveBeenCalledWith('/products/9/withdrawal', expect.objectContaining({
+      headers: { 'X-Location-Id': '1' },
+    }));
+    localStorage.removeItem('auth');
   });
 });

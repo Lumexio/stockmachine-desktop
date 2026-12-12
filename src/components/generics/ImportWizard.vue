@@ -125,6 +125,7 @@ import * as XLSX from 'xlsx';
 import { useAuthStore } from '@/store/auth';
 import { useI18nStore } from '@/store/i18n';
 import { apiFetch } from '@/api/custom-fetch';
+import { type ImportField, nameKey, relationNames, toImportBodies } from './import-rows';
 
 const props = defineProps<{ modelValue: boolean }>();
 const emit = defineEmits(['update:modelValue', 'confirm']);
@@ -157,13 +158,13 @@ const entities = [
 
 const selectedEntityLabel = computed(() => entities.find(e => e.value === selectedEntity.value)?.label || '');
 
-const formFieldsMap: Record<string, any[]> = {
+const formFieldsMap: Record<string, ImportField[]> = {
   products: [
     { key: 'name', label: 'Name' },
     { key: 'quantity', label: 'Quantity' },
     { key: 'description', label: 'Description' },
-    { key: 'category_name', label: 'Category Name', fk: 'category_id' },
-    { key: 'shelve_name', label: 'Shelf Name', fk: 'shelve_id' }
+    { key: 'category_name', label: 'Category Name', fk: 'category_id', endpoint: 'categories' },
+    { key: 'shelve_name', label: 'Shelf Name', fk: 'shelve_id', endpoint: 'shelves' }
   ],
   categories: [
     { key: 'name', label: 'Name' },
@@ -176,7 +177,7 @@ const formFieldsMap: Record<string, any[]> = {
   racks: [
     { key: 'name', label: 'Name' },
     { key: 'description', label: 'Description' },
-    { key: 'shelve_name', label: 'Shelf Name', fk: 'shelve_id' }
+    { key: 'shelve_name', label: 'Shelf Name', fk: 'shelve_id', endpoint: 'shelves' }
   ],
   suppliers: [
     { key: 'name', label: 'Name' },
@@ -243,7 +244,8 @@ async function handleFileUpload(v: any) {
       const workbook = XLSX.read(data, { type: 'array' });
       const firstSheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[firstSheetName];
-      const json = XLSX.utils.sheet_to_json(worksheet);
+      // defval keeps columns that are empty in the first row, so they can still be mapped.
+      const json = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
       
       if (json.length > 0) {
         rawData.value = json as any[];
@@ -285,6 +287,26 @@ async function nextStep() {
   else if (step.value === '3') step.value = '4';
 }
 
+/** Name -> id for each relation column in use; names that do not exist yet are created. */
+async function relationIds(): Promise<Record<string, Map<string, number>>> {
+  const ids: Record<string, Map<string, number>> = {};
+  const used = availableFields.value.filter((f) => f.fk && f.endpoint && Object.values(mapping.value).includes(f.key));
+  for (const field of used) {
+    const existing = (await apiFetch(`/${field.endpoint}`)) as { data: { id: number; name: string }[] };
+    const map = new Map(existing.data.map((row) => [nameKey(row.name), row.id]));
+    for (const name of relationNames(rawData.value, mapping.value, field.key)) {
+      if (map.has(nameKey(name))) continue;
+      const created = (await apiFetch(`/${field.endpoint}`, {
+        method: 'POST',
+        body: JSON.stringify({ name }),
+      })) as { data: { id: number } };
+      map.set(nameKey(name), created.data.id);
+    }
+    ids[field.fk as string] = map;
+  }
+  return ids;
+}
+
 async function executeImport() {
   loading.value = true;
   error.value = '';
@@ -298,18 +320,8 @@ async function executeImport() {
       alert('Snapshot imported successfully!');
       window.location.reload();
     } else {
-      const mappedData = rawData.value.map(row => {
-        const cleanRow: any = {};
-        for (const fileCol in mapping.value) {
-          const dbField = mapping.value[fileCol];
-          if (dbField) {
-             const val = row[fileCol];
-             cleanRow[dbField] = dbField === 'quantity' ? Number(val) : val;
-          }
-        }
-        return cleanRow;
-      });
-      
+      const mappedData = toImportBodies(rawData.value, mapping.value, availableFields.value, await relationIds());
+
       const endpoint = selectedEntity.value;
       const failedRows: any[] = [];
       let successCount = 0;

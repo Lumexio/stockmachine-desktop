@@ -229,7 +229,31 @@ export default {
     "organization": "Organización",
     "orgDesc": "Inventario multi-ubicación para equipos",
     "forgotPassword": "¿Olvidaste tu contraseña?",
-    "error": "Error"
+    "error": "Error",
+    "resetRequired": "Por seguridad, establece una nueva contraseña. Te enviaremos un código por correo.",
+    "reset": {
+      "title": "Restablecer contraseña",
+      "intro": "Ingresa el correo de tu cuenta y te enviaremos un código de restablecimiento.",
+      "sendCode": "Enviar código",
+      "codeSent": "Si ese correo tiene una cuenta, le enviamos un código. Caduca en 30 minutos.",
+      "code": "Código de restablecimiento",
+      "newPassword": "Nueva contraseña",
+      "confirmPassword": "Confirmar nueva contraseña",
+      "submit": "Guardar nueva contraseña",
+      "success": "Contraseña actualizada. Ya puedes iniciar sesión.",
+      "mismatch": "Las contraseñas no coinciden",
+      "tooShort": "Usa al menos 8 caracteres",
+      "invalidCode": "Código inválido o caducado",
+      "resend": "Enviar otro código",
+      "failed": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "changePassword": {
+      "title": "Seguridad y contraseña",
+      "currentPassword": "Contraseña actual",
+      "submit": "Actualizar contraseña",
+      "success": "Contraseña actualizada correctamente",
+      "wrongCurrent": "La contraseña actual es incorrecta"
+    }
   },
   "settings": {
     "title": "Ajustes",
@@ -315,16 +339,5 @@ export default {
   },
   "": {
     "": "TODO: "
-  },
-  "refreshData": "TODO: refreshData",
-  "sync_queue": "TODO: sync_queue",
-  "a": "TODO: a",
-  "login": "TODO: login",
-  "offline": "TODO: offline",
-  "eventBus": "TODO: eventBus",
-  "done": "TODO: done",
-  "success": "TODO: success",
-  "closed": "TODO: closed",
-  "canvas": "TODO: canvas",
-  "2d": "TODO: 2d"
+  }
 };

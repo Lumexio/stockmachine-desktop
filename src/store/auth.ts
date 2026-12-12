@@ -31,6 +31,8 @@ export interface AuthState {
   pendingInviteCode: string | null;
   currentLocationId: number | null;
   locations: Location[];
+  /** Account whose offline queue is on this computer; kept across logout so a re-login can still sync it. */
+  queueOwnerId: number | null;
 }
 
 export const useAuthStore = defineStore('auth', {
@@ -43,6 +45,7 @@ export const useAuthStore = defineStore('auth', {
     pendingInviteCode: null,
     currentLocationId: null,
     locations: [],
+    queueOwnerId: null,
   }),
   getters: {
     isAuthenticated: (state): boolean => !!state.accessToken && !!state.user,
@@ -70,14 +73,13 @@ export const useAuthStore = defineStore('auth', {
       if (!this.accessToken || !this.user?.org_id) return;
       const { backendUrl } = useSettingsStore();
       try {
-        const res = await fetch(`${backendUrl}/organizations/${this.user.org_id}/locations`, {
-          headers: { Authorization: `Bearer ${this.accessToken}` },
-        });
+        const res = await this.authedFetch(`${backendUrl}/organizations/${this.user.org_id}/locations`);
         if (res.ok) {
           const json = await res.json();
           this.locations = json.data || [];
-          if (this.locations.length > 0 && !this.currentLocationId) {
-            this.currentLocationId = this.locations[0].id;
+          // A stored location that is gone (deleted, or another account's) would make every inventory call 404.
+          if (!this.locations.some((l) => l.id === this.currentLocationId)) {
+            this.currentLocationId = this.locations[0]?.id ?? null;
           }
         }
       } catch (e) {
@@ -85,13 +87,24 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
+    /** fetch with the current access token, refreshing it once on 401: access tokens are short-lived. */
+    async authedFetch(url: string, init: RequestInit = {}): Promise<Response> {
+      const send = () =>
+        fetch(url, {
+          ...init,
+          headers: { ...(init.headers as Record<string, string>), Authorization: `Bearer ${this.accessToken}` },
+        });
+      const res = await send();
+      if (res.status !== 401 || !this.refreshToken) return res;
+      await this.refreshTokens();
+      return send();
+    },
+
     async fetchUser(): Promise<void> {
       if (!this.accessToken) return;
       const { backendUrl } = useSettingsStore();
       try {
-        const res = await fetch(`${backendUrl}/auth/me`, {
-          headers: { Authorization: `Bearer ${this.accessToken}` },
-        });
+        const res = await this.authedFetch(`${backendUrl}/auth/me`);
         if (res.ok) {
           const json = await res.json();
           if (json?.data) {
@@ -180,23 +193,29 @@ export const useAuthStore = defineStore('auth', {
       this.user = null;
       this.isOfflineMode = true;
       this.pendingInviteCode = null;
+      // The next account must not inherit this one's location (its writes would land there).
+      this.currentLocationId = null;
+      this.locations = [];
     },
 
     async processPendingInvite(): Promise<void> {
       if (!this.pendingInviteCode || !this.accessToken) return;
       const { backendUrl } = useSettingsStore();
       try {
-        const res = await fetch(`${backendUrl}/invitations/accept`, {
+        const res = await this.authedFetch(`${backendUrl}/invitations/accept`, {
           method: 'POST',
-          headers: { 
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${this.accessToken}`
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ code: this.pendingInviteCode }),
         });
         if (res.ok) {
           this.pendingInviteCode = null;
+          // The token still names the old organisation; a refreshed token names the new one,
+          // and the old organisation's location must not be kept.
+          await this.refreshTokens();
+          this.currentLocationId = null;
+          this.locations = [];
           await this.fetchUser();
+          await this.fetchLocations();
         } else {
           console.error('Failed to accept pending invite');
         }

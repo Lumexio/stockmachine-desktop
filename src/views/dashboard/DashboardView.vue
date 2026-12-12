@@ -129,7 +129,7 @@
         :no-data-text="i18n.t('dashboard.noData')"
       >
         <template #[`item.created_at`]="{ value }">
-          {{ value ? new Date(value).toLocaleString() : '' }}
+          {{ value ? parseServerDate(value).toLocaleString() : '' }}
         </template>
         <template #[`item.qty_change`]="{ item }">
           {{ formatQtyChange(item) }}
@@ -178,6 +178,7 @@
 </template>
 
 <script setup>
+  import { parseServerDate } from '../../utils/server-date';
   import { ref, onMounted, onUnmounted, computed, inject, watch } from 'vue';
   import { apiFetch } from '../../api/custom-fetch';
   import { useI18nStore } from '../../store/i18n';
@@ -556,9 +557,9 @@
       // Calculate movements_today
       const todayStart = new Date();
       todayStart.setHours(0, 0, 0, 0);
-      const todayStartISO = todayStart.toISOString();
-      const movementsTodayCount = allHistory.filter(h => 
-        h.created_at >= todayStartISO
+      // Server rows (UTC, no zone) and local rows (ISO with Z) only compare correctly as dates.
+      const movementsTodayCount = allHistory.filter(h =>
+        h.created_at && parseServerDate(h.created_at) >= todayStart
       ).length;
 
       summary.value = {
@@ -571,7 +572,7 @@
 
       // Set historyItems from allHistory sorted by created_at desc
       const sortedHistory = [...allHistory].sort((a, b) => {
-        return new Date(b.created_at) - new Date(a.created_at);
+        return parseServerDate(b.created_at) - parseServerDate(a.created_at);
       });
 
       historyItems.value = sortedHistory.map(item => {

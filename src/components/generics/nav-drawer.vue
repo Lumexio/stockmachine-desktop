@@ -168,6 +168,7 @@ function triggerExportWizard() {
   import { useSettingsStore } from '../../store/settings';
 import { useAuthStore } from '../../store/auth';
   import { customFetch } from '../../api/custom-fetch';
+  import { downloadSnapshotFile } from '../../utils/snapshot-file';
 
   const snapshotInput = ref(null);
 
@@ -201,13 +202,7 @@ import { useAuthStore } from '../../store/auth';
 
   async function downloadGlobalSnapshot() {
     try {
-      const response = await customFetch('/snapshots/catalog');
-      const url = URL.createObjectURL(new Blob([JSON.stringify(response.data, null, 2)], { type: 'application/json' }));
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = "stockmachine-catalog-${new Date().toISOString().slice(0, 10)}.json";
-      link.click();
-      URL.revokeObjectURL(url);
+      await downloadSnapshotFile(`stockmachine-catalog-${new Date().toISOString().slice(0, 10)}.json`);
     } catch (e) {
       console.error(e);
       alert('Failed to export snapshot');
@@ -295,12 +290,9 @@ async function handleCreateLocation() {
     if (auth.isOfflineMode) {
       auth.addLocalLocation(newLocationName.value);
     } else {
-      const res = await fetch(`${useSettingsStore().backendUrl}/organizations/${auth.user.org_id}/locations`, {
+      const res = await auth.authedFetch(`${useSettingsStore().backendUrl}/organizations/${auth.user.org_id}/locations`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${auth.accessToken}`
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: newLocationName.value })
       });
       if (!res.ok) {

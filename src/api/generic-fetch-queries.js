@@ -2,6 +2,7 @@ import { getAll, add, update, remove, exportAllData, getById, enqueueOperation }
 import * as XLSX from 'xlsx';
 import { apiFetch } from './custom-fetch';
 import { eventBus } from '../utils/eventBus';
+import { refreshStore } from '../utils/sync-service';
 import { useAuthStore } from '../store/auth';
 import { useSettingsStore } from '../store/settings';
 
@@ -17,20 +18,8 @@ export function useGenericFetchQueries(endpoint) {
     }
   };
 
-  /** Silently refresh one IndexedDB store from the backend. */
-  const refreshStoreFromBackend = async (store) => {
-    try {
-      const result = await apiFetch(`/${store}`);
-      const items = result.data ?? [];
-      const current = await getAll(store);
-      for (const item of current) {
-        try { await remove(store, item.id); } catch { /* ignore */ }
-      }
-      for (const item of items) {
-        try { await add(store, item); } catch { /* ignore */ }
-      }
-    } catch { /* background refresh is best-effort */ }
-  };
+  /** Refresh one IndexedDB store from the backend, keeping rows with queued changes. */
+  const refreshStoreFromBackend = (store) => refreshStore(store).catch(() => { /* background refresh is best-effort */ });
 
   const fetchQuery = async () => {
     const cached = await getAll(endpoint);

@@ -223,7 +223,31 @@ export default {
     "organization": "Организация",
     "orgDesc": "Многоуровневый склад для команд",
     "forgotPassword": "Забыли пароль?",
-    "error": "Ошибка"
+    "error": "Ошибка",
+    "resetRequired": "В целях безопасности задайте новый пароль. Мы отправим код на вашу почту.",
+    "reset": {
+      "title": "Сброс пароля",
+      "intro": "Введите email вашей учётной записи, и мы отправим код для сброса.",
+      "sendCode": "Отправить код",
+      "codeSent": "Если у этого email есть учётная запись, мы отправили на него код. Он действует 30 минут.",
+      "code": "Код сброса",
+      "newPassword": "Новый пароль",
+      "confirmPassword": "Подтвердите новый пароль",
+      "submit": "Сохранить новый пароль",
+      "success": "Пароль обновлён. Теперь вы можете войти.",
+      "mismatch": "Пароли не совпадают",
+      "tooShort": "Используйте не менее 8 символов",
+      "invalidCode": "Неверный или просроченный код",
+      "resend": "Отправить новый код",
+      "failed": "Что-то пошло не так. Попробуйте ещё раз."
+    },
+    "changePassword": {
+      "title": "Безопасность и пароль",
+      "currentPassword": "Текущий пароль",
+      "submit": "Обновить пароль",
+      "success": "Пароль успешно обновлён",
+      "wrongCurrent": "Текущий пароль неверен"
+    }
   },
   "settings": {
     "title": "Настройки",
@@ -308,16 +332,5 @@ export default {
   },
   "": {
     "": "TODO: "
-  },
-  "refreshData": "TODO: refreshData",
-  "sync_queue": "TODO: sync_queue",
-  "a": "TODO: a",
-  "login": "TODO: login",
-  "offline": "TODO: offline",
-  "eventBus": "TODO: eventBus",
-  "done": "TODO: done",
-  "success": "TODO: success",
-  "closed": "TODO: closed",
-  "canvas": "TODO: canvas",
-  "2d": "TODO: 2d"
+  }
 };

@@ -223,7 +223,31 @@ export default {
     "organization": "組織",
     "orgDesc": "チーム向け複数拠点の在庫管理",
     "forgotPassword": "パスワードをお忘れですか？",
-    "error": "エラー"
+    "error": "エラー",
+    "resetRequired": "セキュリティのため、新しいパスワードを設定してください。メールでコードをお送りします。",
+    "reset": {
+      "title": "パスワードの再設定",
+      "intro": "アカウントのメールアドレスを入力すると、再設定コードをお送りします。",
+      "sendCode": "コードを送信",
+      "codeSent": "そのメールアドレスのアカウントがあれば、コードを送信しました。有効期限は30分です。",
+      "code": "再設定コード",
+      "newPassword": "新しいパスワード",
+      "confirmPassword": "新しいパスワード（確認）",
+      "submit": "新しいパスワードを設定",
+      "success": "パスワードを更新しました。ログインできます。",
+      "mismatch": "パスワードが一致しません",
+      "tooShort": "8文字以上にしてください",
+      "invalidCode": "コードが無効か期限切れです",
+      "resend": "新しいコードを送信",
+      "failed": "問題が発生しました。もう一度お試しください。"
+    },
+    "changePassword": {
+      "title": "セキュリティとパスワード",
+      "currentPassword": "現在のパスワード",
+      "submit": "パスワードを更新",
+      "success": "パスワードを更新しました",
+      "wrongCurrent": "現在のパスワードが正しくありません"
+    }
   },
   "settings": {
     "title": "設定",
@@ -308,16 +332,5 @@ export default {
   },
   "": {
     "": "TODO: "
-  },
-  "refreshData": "TODO: refreshData",
-  "sync_queue": "TODO: sync_queue",
-  "a": "TODO: a",
-  "login": "TODO: login",
-  "offline": "TODO: offline",
-  "eventBus": "TODO: eventBus",
-  "done": "TODO: done",
-  "success": "TODO: success",
-  "closed": "TODO: closed",
-  "canvas": "TODO: canvas",
-  "2d": "TODO: 2d"
+  }
 };

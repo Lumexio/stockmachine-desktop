@@ -124,7 +124,16 @@ export const importAllData = async (data) => {
  */
 export const enqueueOperation = async (op) => {
   const db = await dbPromise;
-  return db.add('sync_queue', { ...op, retries: 0, createdAt: Date.now() });
+  // The location current now, not at replay time: the user may switch locations while offline.
+  return db.add('sync_queue', { locationId: currentLocationId(), ...op, retries: 0, createdAt: Date.now() });
+};
+
+const currentLocationId = () => {
+  try {
+    return JSON.parse(localStorage.getItem('auth') || '{}').currentLocationId ?? null;
+  } catch {
+    return null;
+  }
 };
 
 /** Fetch all pending operations in creation order (FIFO). */

@@ -90,6 +90,9 @@ export default {
           case 'racks':
             items.value = data.racks;
             break;
+          case 'suppliers':
+            items.value = data.suppliers;
+            break;
           default:
             items.value = [];
             break;
