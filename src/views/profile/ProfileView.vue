@@ -9,11 +9,21 @@
             <span v-else class="text-white font-weight-bold">{{ userInitials }}</span>
           </v-avatar>
           <div>
-            <div>{{ auth.user?.name }}</div>
+            <div class="d-flex align-center ga-2">
+              {{ auth.user?.name }}
+              <v-chip v-if="auth.user?.supporter_since" color="amber-darken-2" size="x-small" prepend-icon="mdi-coffee" data-test="supporter-badge">
+                {{ i18n.t('support.badge') }}
+              </v-chip>
+            </div>
             <div class="text-caption text-medium-emphasis">{{ auth.user?.email }}</div>
           </div>
         </div>
-        <v-chip color="primary" size="small">{{ userAccountType.toUpperCase() }} ACCOUNT</v-chip>
+        <div class="d-flex align-center ga-2">
+          <v-btn variant="tonal" size="small" prepend-icon="mdi-coffee" data-test="buy-coffee" @click="buyCoffee">
+            {{ i18n.t('support.buyCoffee') }}
+          </v-btn>
+          <v-chip color="primary" size="small">{{ userAccountType.toUpperCase() }} ACCOUNT</v-chip>
+        </div>
       </v-card-title>
       <v-divider />
       <v-card-text class="pa-4">
@@ -208,7 +218,12 @@
           </thead>
           <tbody>
             <tr v-for="member in teamMembers" :key="member.id">
-              <td>{{ member.name }}</td>
+              <td>
+                {{ member.name }}
+                <v-chip v-if="member.supporter_since" color="amber-darken-2" size="x-small" class="ml-1" prepend-icon="mdi-coffee">
+                  {{ i18n.t('support.badge') }}
+                </v-chip>
+              </td>
               <td>{{ member.email }}</td>
               <td>
                 <v-chip size="x-small" :color="member.role === 'owner' ? 'primary' : 'secondary'">
@@ -327,7 +342,7 @@ const checkoutModalOpen = ref(false);
 const checkoutClientSecret = ref<string | null>(null);
 const activeTargetPlan = ref<'pro' | 'max' | null>(null);
 const activeTargetAccountType = ref<'individual' | 'team' | null>(null);
-const teamMembers = ref<Array<{ id: number; name: string; email: string; role: string }>>([]);
+const teamMembers = ref<Array<{ id: number; name: string; email: string; role: string; supporter_since?: string | null }>>([]);
 
 const inviteFormRef = ref(null);
 const inviteModalOpen = ref(false);
@@ -483,6 +498,13 @@ async function removeMember(member: { id: number; name: string }) {
   } catch {
     alert(i18n.t('team.changeFailed'));
   }
+}
+
+/** Same payment link as the website footer, tagged with the user id (no email in the address) so the backend can match the payment. */
+const SUPPORT_LINK = 'https://buy.stripe.com/aFa3cw4SR4iKerM8TgdnW00';
+function buyCoffee() {
+  const url = `${SUPPORT_LINK}?client_reference_id=${auth.user?.id ?? ''}`;
+  (window as any).api.send('toMain', { type: 'openExternal', url });
 }
 
 async function fetchTeamMembers() {

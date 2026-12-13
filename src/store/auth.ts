@@ -11,6 +11,8 @@ export interface User {
   org_id: number | null;
   // false until the emailed code is entered; older servers omit it.
   email_verified?: boolean;
+  // Date of the first "Buy the dev a coffee" payment; null or missing otherwise.
+  supporter_since?: string | null;
   organization?: {
     id: number;
     name: string;
