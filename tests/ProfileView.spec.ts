@@ -95,5 +95,19 @@ describe('ProfileView subscription and team administration', () => {
     expect(wrapper.find('[data-test="member-remove-2"]').exists()).toBe(false);
     expect(wrapper.find('[data-test="member-remove-3"]').exists()).toBe(true);
   });
+
+  it('shows the Supporter badge on supporters and opens the coffee link tagged with the user id', async () => {
+    members[2] = { ...members[2], supporter_since: '2026-12-13T00:00:00.000Z' } as any;
+    const wrapper = await mountAs(2, 'admin');
+    useAuthStore().user!.supporter_since = '2026-12-13T00:00:00.000Z';
+    await flushPromises();
+
+    expect(wrapper.find('[data-test="supporter-badge"]').exists()).toBe(true);
+    expect(wrapper.text()).toContain('Cal');
+    expect(wrapper.findAll('.v-chip').some((c) => c.text() === 'Supporter')).toBe(true);
+
+    await wrapper.find('[data-test="buy-coffee"]').trigger('click');
+    expect(api.send).toHaveBeenCalledWith('toMain', { type: 'openExternal', url: 'https://buy.stripe.com/aFa3cw4SR4iKerM8TgdnW00?client_reference_id=2' });
+  });
 });
 
