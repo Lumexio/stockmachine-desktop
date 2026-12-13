@@ -438,5 +438,9 @@ export default {
     "remove": "Quitar",
     "removeConfirm": "¿Quitar a {name} de esta organización? Conserva su cuenta, pero pierde el acceso a sus datos.",
     "changeFailed": "No se pudo guardar el cambio. Recarga la página e inténtalo de nuevo."
+  },
+  "support": {
+    "badge": "Supporter",
+    "buyCoffee": "Invítale un café al desarrollador"
   }
 };
