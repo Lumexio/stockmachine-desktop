@@ -247,6 +247,17 @@ export default {
       "resend": "Send a new code",
       "failed": "Something went wrong. Try again."
     },
+    "verify": {
+      "title": "Confirm your email",
+      "body": "We sent a confirmation code to",
+      "code": "Confirmation code",
+      "submit": "Confirm",
+      "resend": "Send a new code",
+      "sent": "A new code is on its way. Check your inbox.",
+      "invalidCode": "Invalid or expired code",
+      "resendFailed": "Couldn't send a new code. Wait a minute and try again.",
+      "required": "Confirm your email first, using the code we sent you."
+    },
     "changePassword": {
       "title": "Security & Password",
       "currentPassword": "Current password",

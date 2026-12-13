@@ -58,6 +58,7 @@
               </v-card-text>
             </v-card>
           </v-dialog>
+          <VerifyEmailBanner v-if="auth.isAuthenticated" />
           <router-view />
         </v-main>
         <!-- Sync result snackbar -->
@@ -109,6 +110,7 @@
 <script setup>
   import { provide, ref, computed, watch, onMounted, onUnmounted } from 'vue';
   import NavDrawer from './components/generics/nav-drawer.vue';
+  import VerifyEmailBanner from './components/auth/VerifyEmailBanner.vue';
   import WelcomeModal from './components/welcome-modal.vue';
   import useStore from './store';
   import { eventBus } from './utils/eventBus';
