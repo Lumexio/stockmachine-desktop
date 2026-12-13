@@ -350,7 +350,6 @@ export default {
     "ignoreColumn": "この列は無視",
     "snapshotValid": "このバックアップは有効です。インポートするとカタログ情報が更新されます。在庫数・原価・仕入先・履歴は変更されません。",
     "ready": "{count} 行を {entity} にインポートする準備ができました。",
-    "mappedFields": "対応付けた項目:",
     "back": "戻る",
     "next": "次へ",
     "importBtn": "データをインポート",
@@ -370,6 +369,21 @@ export default {
     "location": "追加先: {location}",
     "chooseLocation": "インポートする前に拠点を1つ選んでください (「すべての拠点」は不可)。",
     "planLimit": "このファイルには {count} 行あり、プランの上限を超えています。何もインポートされていません。プランをアップグレードするか、行数を減らしてください。",
+    "mapName": "続けるには、いずれかの列を「名前」に対応付けてください。",
+    "preview": "保存される内容 (先頭の行):",
+    "willSkip": "{count} 行をスキップします:",
+    "moreSkipped": "…ほか {count} 行。",
+    "nothingToImport": "インポートできる行がありません。下のスキップされた行を確認し、ファイルを修正してもう一度アップロードしてください。",
+    "skippedRow": "{row} 行目: {reason}",
+    "problems": {
+      "missingName": "名前が空です",
+      "notNumber": "{field} が数値ではありません ({value})",
+      "negative": "{field} にマイナスは使えません",
+      "badEmail": "メールアドレスが正しくありません ({value})",
+      "tooLong": "{field} が長すぎます (最大 {max} 文字)",
+      "exists": "「{name}」はすでに存在します",
+      "duplicateInFile": "{first} 行目と同じ名前です"
+    },
     "fields": {
       "name": "名前",
       "quantity": "数量",
@@ -378,7 +392,14 @@ export default {
       "shelve_name": "棚の名前",
       "contact_name": "担当者名",
       "email": "メールアドレス",
-      "phone": "電話番号"
+      "phone": "電話番号",
+      "rack_name": "ラック名",
+      "supplier_name": "仕入先名",
+      "barcode": "バーコード",
+      "cost_price": "原価",
+      "selling_price": "販売価格",
+      "min_stock": "最低在庫",
+      "address": "住所"
     }
   }
 };

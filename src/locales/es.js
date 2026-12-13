@@ -357,7 +357,6 @@ export default {
     "ignoreColumn": "Ignorar esta columna",
     "snapshotValid": "La copia es válida. Al importarla se actualizan los datos del catálogo sin cambiar existencias, costos, proveedores ni historial.",
     "ready": "Listo para importar {count} filas en {entity}.",
-    "mappedFields": "Campos asignados:",
     "back": "Atrás",
     "next": "Siguiente",
     "importBtn": "Importar datos",
@@ -377,6 +376,21 @@ export default {
     "location": "Las filas se agregarán a: {location}",
     "chooseLocation": "Elige una ubicación (no \"Todas las ubicaciones\") antes de importar.",
     "planLimit": "Este archivo tiene {count} filas, más de las que permite tu plan. No se importó nada. Mejora tu plan o importa menos filas.",
+    "mapName": "Relaciona una columna con Nombre para continuar.",
+    "preview": "Primeras filas tal como se guardarán:",
+    "willSkip": "Se omitirán {count} filas:",
+    "moreSkipped": "…y {count} más.",
+    "nothingToImport": "No hay filas que se puedan importar. Revisa las filas omitidas abajo, corrige el archivo y súbelo de nuevo.",
+    "skippedRow": "Fila {row}: {reason}",
+    "problems": {
+      "missingName": "el nombre está vacío",
+      "notNumber": "{field} no es un número ({value})",
+      "negative": "{field} no puede ser negativo",
+      "badEmail": "el correo no es válido ({value})",
+      "tooLong": "{field} es demasiado largo (máximo {max} caracteres)",
+      "exists": "\"{name}\" ya existe aquí",
+      "duplicateInFile": "mismo nombre que la fila {first}"
+    },
     "fields": {
       "name": "Nombre",
       "quantity": "Cantidad",
@@ -385,7 +399,14 @@ export default {
       "shelve_name": "Nombre de repisa",
       "contact_name": "Nombre de contacto",
       "email": "Correo electrónico",
-      "phone": "Teléfono"
+      "phone": "Teléfono",
+      "rack_name": "Nombre de estante",
+      "supplier_name": "Nombre del proveedor",
+      "barcode": "Código de barras",
+      "cost_price": "Precio de costo",
+      "selling_price": "Precio de venta",
+      "min_stock": "Stock mínimo",
+      "address": "Dirección"
     }
   }
 };

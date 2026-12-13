@@ -94,6 +94,7 @@ describe('ImportWizard', () => {
     vm.selectedEntity = 'products';
     vm.rawData = [{ Name: 'Cola', Category: 'drinks' }, { Name: 'Chips', Category: 'Snacks' }];
     vm.mapping = { Name: 'name', Category: 'category_name' };
+    vm.checked = { keep: vm.rawData, skipped: [] };
   };
 
   it('saves a sheet in one request and creates missing categories in one more', async () => {
@@ -136,11 +137,47 @@ describe('ImportWizard', () => {
     vm.selectedEntity = 'products';
     vm.rawData = [{ Name: 'Cola' }];
     vm.mapping = { Name: 'name' };
+    vm.checked = { keep: vm.rawData, skipped: [] };
     api.mockRejectedValueOnce(new Error('Product limit reached for Free Plan (50 products maximum). Please upgrade your plan.'));
 
     await vm.executeImport();
 
     expect(vm.error).toBe(i18n.t('importExport.planLimit', { count: 1 }));
     expect(vm.error).toContain('No se importó nada');
+  });
+
+  it('reads a UTF-8 CSV without BOM, with semicolons and comma decimals, as written', async () => {
+    const { vm } = setup('es');
+    vm.selectedEntity = 'products';
+    vm.file = new File([new TextEncoder().encode('Name;Cost Price;Barcode\nCafé;12,50;7501234567890\n')], 'rows.csv');
+    await vm.handleFileUpload(vm.file);
+
+    await vi.waitFor(() => expect(vm.rawData).toHaveLength(1));
+    expect(vm.rawData[0]).toEqual({ Name: 'Café', 'Cost Price': '12,50', Barcode: '7501234567890' });
+    expect(vm.mapping).toEqual({ Name: 'name', 'Cost Price': 'cost_price', Barcode: 'barcode' });
+  });
+
+  it('needs a Name column, then skips rows that exist and lists why', async () => {
+    const { wrapper, vm } = setup();
+    vm.selectedEntity = 'products';
+    vm.rawData = [{ N: 'Cola', P: '2' }, { N: 'Bread', P: 'x' }, { N: 'Rice', P: '1' }];
+    vm.mapping = { P: 'quantity' };
+    vm.step = '3';
+    await wrapper.vm.$nextTick();
+    expect(wrapper.find('[data-test="import-map-name"]').exists()).toBe(true);
+    expect(wrapper.find('[data-test="import-next"]').attributes('disabled')).toBeDefined();
+
+    vm.mapping = { N: 'name', P: 'quantity' };
+    api.mockResolvedValueOnce({ data: [{ id: 1, name: 'rice' }] });
+    await vm.nextStep();
+    await wrapper.vm.$nextTick();
+
+    expect(api).toHaveBeenCalledWith('/products');
+    expect(vm.step).toBe('4');
+    expect(vm.checked.keep).toEqual([{ N: 'Cola', P: '2' }]);
+    expect(wrapper.find('[data-test="import-ready"]').text()).toContain('Ready to import 1 rows');
+    const skipped = wrapper.find('[data-test="import-skipped"]').text();
+    expect(skipped).toContain('Row 3: Quantity is not a number (x)');
+    expect(skipped).toContain('Row 4: "Rice" already exists here');
   });
 });

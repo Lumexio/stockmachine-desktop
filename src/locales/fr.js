@@ -350,7 +350,6 @@ export default {
     "ignoreColumn": "Ignorer cette colonne",
     "snapshotValid": "Cette sauvegarde est valide. L'importer met à jour le catalogue sans modifier les quantités en stock, les coûts, les fournisseurs ni l'historique.",
     "ready": "Prêt à importer {count} lignes dans {entity}.",
-    "mappedFields": "Champs associés :",
     "back": "Retour",
     "next": "Suivant",
     "importBtn": "Importer les données",
@@ -370,6 +369,21 @@ export default {
     "location": "Les lignes seront ajoutées à : {location}",
     "chooseLocation": "Choisissez un emplacement (pas « Tous les emplacements ») avant d'importer.",
     "planLimit": "Ce fichier contient {count} lignes, plus que votre plan ne le permet. Rien n'a été importé. Passez à un plan supérieur ou importez moins de lignes.",
+    "mapName": "Associez une colonne à Nom pour continuer.",
+    "preview": "Premières lignes telles qu'elles seront enregistrées :",
+    "willSkip": "{count} lignes seront ignorées :",
+    "moreSkipped": "…et {count} de plus.",
+    "nothingToImport": "Aucune ligne ne peut être importée. Vérifiez les lignes ignorées ci-dessous, corrigez le fichier et téléversez-le à nouveau.",
+    "skippedRow": "Ligne {row} : {reason}",
+    "problems": {
+      "missingName": "le nom est vide",
+      "notNumber": "{field} n'est pas un nombre ({value})",
+      "negative": "{field} ne peut pas être négatif",
+      "badEmail": "l'e-mail n'est pas valide ({value})",
+      "tooLong": "{field} est trop long ({max} caractères max.)",
+      "exists": "« {name} » existe déjà ici",
+      "duplicateInFile": "même nom que la ligne {first}"
+    },
     "fields": {
       "name": "Nom",
       "quantity": "Quantité",
@@ -378,7 +392,14 @@ export default {
       "shelve_name": "Nom du rayon",
       "contact_name": "Nom du contact",
       "email": "E-mail",
-      "phone": "Téléphone"
+      "phone": "Téléphone",
+      "rack_name": "Nom de l'étagère",
+      "supplier_name": "Nom du fournisseur",
+      "barcode": "Code-barres",
+      "cost_price": "Prix de revient",
+      "selling_price": "Prix de vente",
+      "min_stock": "Stock minimum",
+      "address": "Adresse"
     }
   }
 };
