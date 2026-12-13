@@ -382,6 +382,11 @@ export default {
     "moreSkipped": "…y {count} más.",
     "nothingToImport": "No hay filas que se puedan importar. Revisa las filas omitidas abajo, corrige el archivo y súbelo de nuevo.",
     "skippedRow": "Fila {row}: {reason}",
+    "templateHint": "¿No sabes qué columnas usar? Descarga una plantilla, llénala y súbela aquí.",
+    "downloadTemplate": "Descargar plantilla",
+    "downloadSkipped": "Descargar filas omitidas",
+    "problemColumn": "Problema",
+    "wasSkipped": "Se omitieron {count} filas. Descárgalas, corrígelas e impórtalas de nuevo:",
     "problems": {
       "missingName": "el nombre está vacío",
       "notNumber": "{field} no es un número ({value})",

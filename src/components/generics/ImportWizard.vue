@@ -48,6 +48,12 @@
               <v-alert v-if="!canImportAll && selectedEntity !== 'snapshot'" type="info" class="mt-4" variant="tonal">
                 {{ i18n.t('importExport.freePlanImport') }}
               </v-alert>
+              <div v-if="selectedEntity && selectedEntity !== 'snapshot'" class="mt-4 d-flex flex-wrap align-center ga-2">
+                <span class="text-body-2">{{ i18n.t('importExport.templateHint') }}</span>
+                <v-btn variant="tonal" size="small" prepend-icon="mdi-download" data-test="import-template" @click="downloadTemplate">
+                  {{ i18n.t('importExport.downloadTemplate') }}
+                </v-btn>
+              </div>
             </v-stepper-window-item>
 
             <v-stepper-window-item value="3">
@@ -88,43 +94,49 @@
             </v-stepper-window-item>
 
             <v-stepper-window-item value="4">
-              <v-alert v-if="!locationName" type="warning" variant="tonal" class="mb-4" data-test="import-no-location">
-                {{ i18n.t('importExport.chooseLocation') }}
-              </v-alert>
-              <p v-else class="mb-4" data-test="import-location">{{ i18n.t('importExport.location', { location: locationName }) }}</p>
-              <template v-if="selectedEntity === 'snapshot'">
-                <v-alert type="success" variant="tonal" v-if="!error && !loading">
+              <v-alert v-if="result" type="success" variant="tonal" class="mb-4" data-test="import-result">{{ result }}</v-alert>
+              <template v-else>
+                <v-alert v-if="!locationName" type="warning" variant="tonal" class="mb-4" data-test="import-no-location">
+                  {{ i18n.t('importExport.chooseLocation') }}
+                </v-alert>
+                <p v-else class="mb-4" data-test="import-location">{{ i18n.t('importExport.location', { location: locationName }) }}</p>
+                <v-alert v-if="selectedEntity === 'snapshot' && !error && !loading" type="success" variant="tonal">
                   {{ i18n.t('importExport.snapshotValid') }}
                 </v-alert>
+                <template v-if="selectedEntity !== 'snapshot'">
+                  <v-alert v-if="checked.keep.length" type="success" variant="tonal" data-test="import-ready">
+                    {{ i18n.t('importExport.ready', { count: checked.keep.length, entity: selectedEntityLabel }) }}
+                  </v-alert>
+                  <v-alert v-else type="warning" variant="tonal" data-test="import-nothing">
+                    {{ i18n.t('importExport.nothingToImport') }}
+                  </v-alert>
+                  <div v-if="checked.keep.length" class="mt-4">
+                    <strong>{{ i18n.t('importExport.preview') }}</strong>
+                    <v-table density="compact" class="mt-2">
+                      <thead>
+                        <tr><th v-for="field in mappedFields" :key="field.key">{{ field.title }}</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="(row, i) in checked.keep.slice(0, 5)" :key="i">
+                          <td v-for="field in mappedFields" :key="field.key">{{ previewValue(row, field) }}</td>
+                        </tr>
+                      </tbody>
+                    </v-table>
+                  </div>
+                </template>
               </template>
-              <template v-else>
-                <v-alert v-if="checked.keep.length" type="success" variant="tonal" data-test="import-ready">
-                  {{ i18n.t('importExport.ready', { count: checked.keep.length, entity: selectedEntityLabel }) }}
-                </v-alert>
-                <v-alert v-else type="warning" variant="tonal" data-test="import-nothing">
-                  {{ i18n.t('importExport.nothingToImport') }}
-                </v-alert>
-                <div v-if="checked.keep.length" class="mt-4">
-                  <strong>{{ i18n.t('importExport.preview') }}</strong>
-                  <v-table density="compact" class="mt-2">
-                    <thead>
-                      <tr><th v-for="field in mappedFields" :key="field.key">{{ field.title }}</th></tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="(row, i) in checked.keep.slice(0, 5)" :key="i">
-                        <td v-for="field in mappedFields" :key="field.key">{{ previewValue(row, field) }}</td>
-                      </tr>
-                    </tbody>
-                  </v-table>
+              <div v-if="selectedEntity !== 'snapshot' && checked.skipped.length" class="mt-4" data-test="import-skipped">
+                <div class="d-flex flex-wrap align-center ga-2">
+                  <strong>{{ i18n.t(result ? 'importExport.wasSkipped' : 'importExport.willSkip', { count: checked.skipped.length }) }}</strong>
+                  <v-btn variant="tonal" size="small" prepend-icon="mdi-download" data-test="import-skipped-download" @click="downloadSkipped">
+                    {{ i18n.t('importExport.downloadSkipped') }}
+                  </v-btn>
                 </div>
-                <div v-if="checked.skipped.length" class="mt-4" data-test="import-skipped">
-                  <strong>{{ i18n.t('importExport.willSkip', { count: checked.skipped.length }) }}</strong>
-                  <ul class="mt-1">
-                    <li v-for="item in checked.skipped.slice(0, 50)" :key="item.row">{{ skippedText(item) }}</li>
-                  </ul>
-                  <p v-if="checked.skipped.length > 50">{{ i18n.t('importExport.moreSkipped', { count: checked.skipped.length - 50 }) }}</p>
-                </div>
-              </template>
+                <ul class="mt-1">
+                  <li v-for="item in checked.skipped.slice(0, 50)" :key="item.row">{{ skippedText(item) }}</li>
+                </ul>
+                <p v-if="checked.skipped.length > 50">{{ i18n.t('importExport.moreSkipped', { count: checked.skipped.length - 50 }) }}</p>
+              </div>
             </v-stepper-window-item>
           </v-stepper-window>
         </v-stepper>
@@ -133,9 +145,10 @@
 
       <v-card-actions class="pa-4 pt-0">
         <v-spacer></v-spacer>
-        <v-btn v-if="Number(step) > 1" variant="text" @click="step = String(Number(step) - 1)">{{ i18n.t('importExport.back') }}</v-btn>
+        <v-btn v-if="result" color="primary" variant="elevated" data-test="import-close" @click="close">{{ i18n.t('actions.close') }}</v-btn>
+        <v-btn v-if="Number(step) > 1 && !result" variant="text" @click="step = String(Number(step) - 1)">{{ i18n.t('importExport.back') }}</v-btn>
         <v-btn v-if="Number(step) < 4" data-test="import-next" color="primary" variant="elevated" @click="nextStep" :disabled="!canGoNext">{{ i18n.t('importExport.next') }}</v-btn>
-        <v-btn v-if="step === '4'" color="success" variant="elevated" @click="executeImport" :loading="loading" :disabled="!!error || !locationName || (selectedEntity !== 'snapshot' && !checked.keep.length)">{{ i18n.t('importExport.importBtn') }}</v-btn>
+        <v-btn v-if="step === '4' && !result" color="success" variant="elevated" @click="executeImport" :loading="loading" :disabled="!!error || !locationName || (selectedEntity !== 'snapshot' && !checked.keep.length)">{{ i18n.t('importExport.importBtn') }}</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -167,6 +180,7 @@ const error = ref('');
 
 const selectedEntity = ref('');
 const snapshotPayload = ref<any>(null);
+const result = ref('');
 const checked = ref<{ keep: Record<string, unknown>[]; skipped: Skipped[] }>({ keep: [], skipped: [] });
 
 const entities = computed(() => [
@@ -231,10 +245,33 @@ function previewValue(row: Record<string, unknown>, field: ImportField) {
   return field.number ? parseNumber(raw) : String(raw).trim();
 }
 
-function skippedText(item: Skipped) {
+function reasonText(item: Skipped) {
   const params = { ...item.params };
   if (typeof params.field === 'string') params.field = getFieldLabel(params.field);
-  return i18n.t('importExport.skippedRow', { row: item.row, reason: i18n.t(`importExport.problems.${item.reason}`, params) });
+  return i18n.t(`importExport.problems.${item.reason}`, params);
+}
+
+function skippedText(item: Skipped) {
+  return i18n.t('importExport.skippedRow', { row: item.row, reason: reasonText(item) });
+}
+
+function saveSheet(rows: unknown[][] | Record<string, unknown>[], fileName: string) {
+  const sheet = Array.isArray(rows[0]) ? XLSX.utils.aoa_to_sheet(rows as unknown[][]) : XLSX.utils.json_to_sheet(rows);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, sheet, selectedEntityLabel.value.slice(0, 31) || 'Sheet1');
+  XLSX.writeFile(workbook, fileName);
+}
+
+/** Headers only, in the user's language (they auto-match on upload); an example row would be imported. */
+function downloadTemplate() {
+  saveSheet([availableFields.value.map((f) => f.title)], `stockmachine-${selectedEntity.value}-template.xlsx`);
+}
+
+/** The skipped rows as uploaded plus a Problem column, so they can be fixed and imported again. */
+function downloadSkipped() {
+  const problem = i18n.t('importExport.problemColumn');
+  const rows = checked.value.skipped.map((item) => ({ ...rawData.value[item.row - 2], [problem]: reasonText(item) }));
+  saveSheet(rows, `stockmachine-${selectedEntity.value}-skipped.xlsx`);
 }
 
 // Rows are saved into one location; "all locations" (id 0) has nowhere to put them.
@@ -254,6 +291,7 @@ watch(() => props.modelValue, (val) => {
     selectedEntity.value = '';
     snapshotPayload.value = null;
     checked.value = { keep: [], skipped: [] };
+    result.value = '';
     error.value = '';
   }
 });
@@ -390,8 +428,7 @@ async function executeImport() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ snapshot: snapshotPayload.value, dryRun: false })
       });
-      alert(i18n.t('importExport.snapshotDone'));
-      window.location.reload();
+      result.value = i18n.t('importExport.snapshotDone');
     } else {
       const rows = checked.value.keep;
       const mappedData = toImportBodies(rows, mapping.value, availableFields.value, await relationIds(rows));
@@ -401,10 +438,8 @@ async function executeImport() {
         method: 'POST',
         body: JSON.stringify(endpoint === 'products' ? { products: mappedData } : { items: mappedData }),
       });
-      alert(i18n.t('importExport.importDone', { total: mappedData.length, entity: selectedEntityLabel.value }));
-      window.location.reload();
+      result.value = i18n.t('importExport.importDone', { total: mappedData.length, entity: selectedEntityLabel.value });
     }
-    close();
   } catch (err: any) {
     error.value = err.message?.includes('Product limit reached')
       ? i18n.t('importExport.planLimit', { count: checked.value.keep.length })
@@ -416,5 +451,7 @@ async function executeImport() {
 
 function close() {
   emit('update:modelValue', false);
+  // The lists on screen were loaded before the import (desktop keeps a local copy), so reload them.
+  if (result.value) window.location.reload();
 }
 </script>
