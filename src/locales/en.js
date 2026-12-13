@@ -357,7 +357,6 @@ export default {
     "ignoreColumn": "Ignore this column",
     "snapshotValid": "This backup is valid. Importing it updates catalog details without changing stock quantities, costs, suppliers or history.",
     "ready": "Ready to import {count} rows into {entity}.",
-    "mappedFields": "Mapped fields:",
     "back": "Back",
     "next": "Next",
     "importBtn": "Import data",
@@ -377,6 +376,21 @@ export default {
     "location": "Rows will be added to: {location}",
     "chooseLocation": "Choose one location (not \"All locations\") before importing.",
     "planLimit": "This file has {count} rows, more than your plan has room for. Nothing was imported. Upgrade your plan or import fewer rows.",
+    "mapName": "Match one column to Name to continue.",
+    "preview": "First rows as they will be saved:",
+    "willSkip": "{count} rows will be skipped:",
+    "moreSkipped": "…and {count} more.",
+    "nothingToImport": "No rows can be imported. Check the skipped rows below, fix the file and upload it again.",
+    "skippedRow": "Row {row}: {reason}",
+    "problems": {
+      "missingName": "the name is empty",
+      "notNumber": "{field} is not a number ({value})",
+      "negative": "{field} cannot be negative",
+      "badEmail": "the email is not valid ({value})",
+      "tooLong": "{field} is too long (max {max} characters)",
+      "exists": "\"{name}\" already exists here",
+      "duplicateInFile": "same name as row {first}"
+    },
     "fields": {
       "name": "Name",
       "quantity": "Quantity",
@@ -385,7 +399,14 @@ export default {
       "shelve_name": "Shelf name",
       "contact_name": "Contact name",
       "email": "Email",
-      "phone": "Phone"
+      "phone": "Phone",
+      "rack_name": "Rack name",
+      "supplier_name": "Supplier name",
+      "barcode": "Barcode",
+      "cost_price": "Cost price",
+      "selling_price": "Selling price",
+      "min_stock": "Minimum stock",
+      "address": "Address"
     }
   }
 };
