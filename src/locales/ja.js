@@ -360,7 +360,7 @@ export default {
     "snapshotDone": "バックアップをインポートしました。",
     "importDone": "{total} 行を {entity} にインポートしました。",
     "importFailed": "インポートに失敗しました。",
-    "exportIntro": "有効なすべての拠点のデータ (カタログ、仕入先、履歴) をエクスポートします。",
+    "exportIntro": "Excel では、選択中の拠点の商品 (在庫・価格・バーコード付き)、カテゴリ、棚、ラック、仕入先を、インポートと同じ列でエクスポートします。ファイルを編集してそのままインポートできます。",
     "freePlanExport": "Free プランでは Excel 形式のみエクスポートできます。JSON バックアップを使うにはアップグレードしてください。",
     "excelFormat": "Excel (.xlsx)、種類ごとに1シート",
     "jsonFormat": "JSON バックアップ (バックアップに最適)",
@@ -380,6 +380,7 @@ export default {
     "downloadSkipped": "スキップした行をダウンロード",
     "problemColumn": "問題",
     "wasSkipped": "{count} 行がスキップされました。ダウンロードして修正し、もう一度インポートしてください:",
+    "sheet": "シート",
     "problems": {
       "missingName": "名前が空です",
       "notNumber": "{field} が数値ではありません ({value})",

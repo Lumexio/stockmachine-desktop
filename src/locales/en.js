@@ -367,7 +367,7 @@ export default {
     "snapshotDone": "Backup imported.",
     "importDone": "Imported {total} rows into {entity}.",
     "importFailed": "Import failed.",
-    "exportIntro": "Export all your data (catalog, suppliers and history) from all your active locations.",
+    "exportIntro": "Excel exports the products (with stock, prices and barcodes), categories, shelves, racks and suppliers of the selected location, in the same columns the import uses, so you can edit the file and import it again.",
     "freePlanExport": "The Free plan exports to Excel only. Upgrade to unlock JSON backups.",
     "excelFormat": "Excel (.xlsx), one sheet per type",
     "jsonFormat": "JSON backup (best for backups)",
@@ -387,6 +387,7 @@ export default {
     "downloadSkipped": "Download skipped rows",
     "problemColumn": "Problem",
     "wasSkipped": "{count} rows were skipped. Download them, fix them and import the file again:",
+    "sheet": "Sheet",
     "problems": {
       "missingName": "the name is empty",
       "notNumber": "{field} is not a number ({value})",

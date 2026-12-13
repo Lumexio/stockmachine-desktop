@@ -35,6 +35,9 @@ import { useAuthStore } from '@/store/auth';
 import { useI18nStore } from '@/store/i18n';
 import { apiFetch } from '@/api/custom-fetch';
 import { downloadSnapshotFile } from '@/utils/snapshot-file';
+import { IMPORT_FIELDS, toExportRows } from './import-rows';
+
+const EXPORTED = ['products', 'categories', 'shelves', 'racks', 'suppliers'];
 
 const props = defineProps<{ modelValue: boolean }>();
 const emit = defineEmits(['update:modelValue']);
@@ -54,18 +57,17 @@ async function confirmExport() {
     if (format.value === 'json') {
       await downloadSnapshotFile('CometPocketMachinery_AllData.json');
     } else {
-      const res = await apiFetch(`/snapshots/catalog`) as any;
-      const data = res.data || res;
-      
+      // The app's own lists in the import's columns, Products first: the file imports back as is.
+      // (The backup format behind the JSON option leaves out stock, costs, barcodes and suppliers.)
+      const lists = (await Promise.all(EXPORTED.map((type) => apiFetch(`/${type}`)))) as { data: Record<string, unknown>[] }[];
+      const names = Object.fromEntries(EXPORTED.map((type, i) => [type, new Map(lists[i].data.map((row) => [row.id, String(row.name)]))]));
+      const title = (key: string) => i18n.t(`importExport.fields.${key}`);
       const wb = XLSX.utils.book_new();
-      
-      if (data.categories) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.categories), 'Categories');
-      if (data.shelves) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.shelves), 'Shelves');
-      if (data.racks) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.racks), 'Racks');
-      if (data.products) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.products), 'Products');
-      if (data.suppliers) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.suppliers), 'Suppliers');
-      if (data.history) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.history), 'History');
-      
+      EXPORTED.forEach((type, i) => {
+        const fields = IMPORT_FIELDS[type];
+        const sheet = XLSX.utils.json_to_sheet(toExportRows(lists[i].data, fields, names, title), { header: fields.map((f) => title(f.key)) });
+        XLSX.utils.book_append_sheet(wb, sheet, i18n.t(`navigation.${type}`).slice(0, 31));
+      });
       XLSX.writeFile(wb, 'CometPocketMachinery_AllData.xlsx');
     }
     emit('update:modelValue', false);

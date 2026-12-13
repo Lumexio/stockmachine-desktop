@@ -45,6 +45,16 @@
                 prepend-icon="mdi-file-excel"
                 @update:modelValue="handleFileUpload"
               ></v-file-input>
+              <v-select
+                v-if="workbook && workbook.SheetNames.length > 1"
+                v-model="sheetName"
+                :items="workbook.SheetNames"
+                :label="i18n.t('importExport.sheet')"
+                variant="outlined"
+                density="compact"
+                data-test="import-sheet"
+                @update:modelValue="loadSheet"
+              ></v-select>
               <v-alert v-if="!canImportAll && selectedEntity !== 'snapshot'" type="info" class="mt-4" variant="tonal">
                 {{ i18n.t('importExport.freePlanImport') }}
               </v-alert>
@@ -155,12 +165,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue';
+import { ref, shallowRef, computed, watch } from 'vue';
 import * as XLSX from 'xlsx';
 import { useAuthStore } from '@/store/auth';
 import { useI18nStore } from '@/store/i18n';
 import { apiFetch } from '@/api/custom-fetch';
-import { type ImportField, type Skipped, checkRows, decodeText, nameKey, parseNumber, relationNames, toImportBodies } from './import-rows';
+import { IMPORT_FIELDS, type ImportField, type Skipped, checkRows, decodeText, nameKey, parseNumber, relationNames, toImportBodies } from './import-rows';
 
 const props = defineProps<{ modelValue: boolean }>();
 const emit = defineEmits(['update:modelValue', 'confirm']);
@@ -181,6 +191,8 @@ const error = ref('');
 const selectedEntity = ref('');
 const snapshotPayload = ref<any>(null);
 const result = ref('');
+const workbook = shallowRef<XLSX.WorkBook | null>(null);
+const sheetName = ref('');
 const checked = ref<{ keep: Record<string, unknown>[]; skipped: Skipped[] }>({ keep: [], skipped: [] });
 
 const entities = computed(() => [
@@ -190,40 +202,9 @@ const entities = computed(() => [
 
 const selectedEntityLabel = computed(() => entities.value.find(e => e.value === selectedEntity.value)?.label || '');
 
-// label is the English column name a file may already use; the shown title is translated.
-// max / number / email mirror the backend DTOs, so bad rows are skipped instead of failing the import.
-const relation = (key: string, label: string, fk: string, endpoint: string): ImportField => ({ key, label, fk, endpoint, max: 120 });
-const name = (max?: number): ImportField => ({ key: 'name', label: 'Name', max });
-const description: ImportField = { key: 'description', label: 'Description', max: 500 };
-const formFieldsMap: Record<string, ImportField[]> = {
-  products: [
-    name(160),
-    { key: 'quantity', label: 'Quantity', number: true },
-    description,
-    relation('category_name', 'Category Name', 'category_id', 'categories'),
-    relation('shelve_name', 'Shelf Name', 'shelve_id', 'shelves'),
-    relation('rack_name', 'Rack Name', 'rack_id', 'racks'),
-    { key: 'supplier_name', label: 'Supplier Name', fk: 'supplier_id', endpoint: 'suppliers' },
-    { key: 'barcode', label: 'Barcode', max: 128 },
-    { key: 'cost_price', label: 'Cost Price', number: true },
-    { key: 'selling_price', label: 'Selling Price', number: true },
-    { key: 'min_stock', label: 'Min Stock', number: true },
-  ],
-  categories: [name(120), description],
-  shelves: [name(120), description],
-  racks: [name(120), description, relation('shelve_name', 'Shelf Name', 'shelve_id', 'shelves')],
-  suppliers: [
-    name(),
-    { key: 'contact_name', label: 'Contact Name' },
-    { key: 'email', label: 'Email', email: true },
-    { key: 'phone', label: 'Phone' },
-    { key: 'address', label: 'Address' },
-  ],
-};
-
 const availableFields = computed(() => {
   if (!selectedEntity.value || selectedEntity.value === 'snapshot') return [];
-  return (formFieldsMap[selectedEntity.value] || []).map((f) => ({ ...f, title: i18n.t(`importExport.fields.${f.key}`) }));
+  return (IMPORT_FIELDS[selectedEntity.value] || []).map((f) => ({ ...f, title: i18n.t(`importExport.fields.${f.key}`) }));
 });
 
 const canGoNext = computed(() => {
@@ -291,6 +272,7 @@ watch(() => props.modelValue, (val) => {
     selectedEntity.value = '';
     snapshotPayload.value = null;
     checked.value = { keep: [], skipped: [] };
+    workbook.value = null;
     result.value = '';
     error.value = '';
   }
@@ -298,6 +280,7 @@ watch(() => props.modelValue, (val) => {
 
 function onEntitySelected() {
   file.value = null;
+  workbook.value = null;
   rawData.value = [];
   fileColumns.value = [];
   mapping.value = {};
@@ -313,6 +296,7 @@ async function handleFileUpload(v: any) {
   mapping.value = {};
   snapshotPayload.value = null;
   checked.value = { keep: [], skipped: [] };
+  workbook.value = null;
   if (!f) return;
 
   const reader = new FileReader();
@@ -336,30 +320,46 @@ async function handleFileUpload(v: any) {
           if (!Array.isArray(json) || json.some((r) => !r || typeof r !== 'object' || Array.isArray(r))) throw new Error('not rows');
         } else {
           // CSV is decoded here (SheetJS misreads UTF-8 without a BOM) and kept as text, so "12,50" is not read as 1250.
-          const workbook = ext === 'csv' || ext === 'txt'
+          workbook.value = ext === 'csv' || ext === 'txt'
             ? XLSX.read(decodeText(bytes), { type: 'string', raw: true })
             : XLSX.read(bytes, { type: 'array' });
-          // defval keeps columns that are empty in the first row, so they can still be mapped.
-          json = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: '' });
+          // An export has one sheet per type: start on the one named like the chosen type.
+          const wanted = [selectedEntity.value, nameKey(selectedEntityLabel.value)];
+          sheetName.value = workbook.value.SheetNames.find((n) => wanted.includes(nameKey(n))) ?? workbook.value.SheetNames[0];
+          loadSheet();
+          return;
         }
       } catch {
         error.value = i18n.t('importExport.unreadableFile');
         return;
       }
-      if (json.length === 0) {
-        error.value = i18n.t('importExport.emptyFile');
-        return;
-      }
-      rawData.value = json;
-      fileColumns.value = [...new Set(json.flatMap((row) => Object.keys(row)))];
-      fileColumns.value.forEach(col => {
-        const header = col.trim().toLowerCase();
-        const match = availableFields.value.find(f => [f.key, f.label, f.title].some(n => n.toLowerCase() === header));
-        if (match) mapping.value[col] = match.key;
-      });
+      useRows(json);
     };
     reader.readAsArrayBuffer(f);
   }
+}
+
+function loadSheet() {
+  error.value = '';
+  rawData.value = [];
+  fileColumns.value = [];
+  mapping.value = {};
+  // defval keeps columns that are empty in the first row, so they can still be mapped.
+  useRows(XLSX.utils.sheet_to_json(workbook.value!.Sheets[sheetName.value], { defval: '' }));
+}
+
+function useRows(json: Record<string, unknown>[]) {
+  if (json.length === 0) {
+    error.value = i18n.t('importExport.emptyFile');
+    return;
+  }
+  rawData.value = json;
+  fileColumns.value = [...new Set(json.flatMap((row) => Object.keys(row)))];
+  fileColumns.value.forEach(col => {
+    const header = col.trim().toLowerCase();
+    const match = availableFields.value.find(f => [f.key, f.label, f.title].some(n => n.toLowerCase() === header));
+    if (match) mapping.value[col] = match.key;
+  });
 }
 
 async function nextStep() {

@@ -360,7 +360,7 @@ export default {
     "snapshotDone": "Sauvegarde importée.",
     "importDone": "{total} lignes importées dans {entity}.",
     "importFailed": "L'importation a échoué.",
-    "exportIntro": "Exportez toutes vos données (catalogue, fournisseurs et historique) de tous vos emplacements actifs.",
+    "exportIntro": "Excel exporte les produits (avec stock, prix et codes-barres), catégories, rayons, étagères et fournisseurs de l'emplacement sélectionné, avec les mêmes colonnes que l'importation : vous pouvez modifier le fichier et l'importer à nouveau.",
     "freePlanExport": "Le plan Free exporte uniquement vers Excel. Passez à un plan supérieur pour les sauvegardes JSON.",
     "excelFormat": "Excel (.xlsx), une feuille par type",
     "jsonFormat": "Sauvegarde JSON (idéale pour les sauvegardes)",
@@ -380,6 +380,7 @@ export default {
     "downloadSkipped": "Télécharger les lignes ignorées",
     "problemColumn": "Problème",
     "wasSkipped": "{count} lignes ont été ignorées. Téléchargez-les, corrigez-les et importez-les à nouveau :",
+    "sheet": "Feuille",
     "problems": {
       "missingName": "le nom est vide",
       "notNumber": "{field} n'est pas un nombre ({value})",

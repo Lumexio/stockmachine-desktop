@@ -367,7 +367,7 @@ export default {
     "snapshotDone": "Copia importada.",
     "importDone": "Se importaron {total} filas en {entity}.",
     "importFailed": "La importación falló.",
-    "exportIntro": "Exporta todos tus datos (catálogo, proveedores e historial) de todas tus ubicaciones activas.",
+    "exportIntro": "Excel exporta los productos (con existencias, precios y códigos de barras), categorías, repisas, estantes y proveedores de la ubicación seleccionada, con las mismas columnas que usa la importación, para que puedas editar el archivo e importarlo de nuevo.",
     "freePlanExport": "El plan Free solo exporta a Excel. Mejora tu plan para obtener copias en JSON.",
     "excelFormat": "Excel (.xlsx), una hoja por tipo",
     "jsonFormat": "Copia JSON (ideal para respaldos)",
@@ -387,6 +387,7 @@ export default {
     "downloadSkipped": "Descargar filas omitidas",
     "problemColumn": "Problema",
     "wasSkipped": "Se omitieron {count} filas. Descárgalas, corrígelas e impórtalas de nuevo:",
+    "sheet": "Hoja",
     "problems": {
       "missingName": "el nombre está vacío",
       "notNumber": "{field} no es un número ({value})",

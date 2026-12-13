@@ -15,6 +15,39 @@ export type ImportField = {
 type Row = Record<string, unknown>;
 export type Skipped = { row: number; reason: string; params?: Record<string, string | number> };
 
+/**
+ * Columns per data type, shared by import and export so an exported file imports back as is.
+ * max / number / email mirror the backend DTOs, so bad rows are skipped instead of failing the import.
+ */
+const relation = (key: string, label: string, fk: string, endpoint: string): ImportField => ({ key, label, fk, endpoint, max: 120 });
+const nameField = (max?: number): ImportField => ({ key: 'name', label: 'Name', max });
+const description: ImportField = { key: 'description', label: 'Description', max: 500 };
+export const IMPORT_FIELDS: Record<string, ImportField[]> = {
+  products: [
+    nameField(160),
+    { key: 'quantity', label: 'Quantity', number: true },
+    description,
+    relation('category_name', 'Category Name', 'category_id', 'categories'),
+    relation('shelve_name', 'Shelf Name', 'shelve_id', 'shelves'),
+    relation('rack_name', 'Rack Name', 'rack_id', 'racks'),
+    { key: 'supplier_name', label: 'Supplier Name', fk: 'supplier_id', endpoint: 'suppliers' },
+    { key: 'barcode', label: 'Barcode', max: 128 },
+    { key: 'cost_price', label: 'Cost Price', number: true },
+    { key: 'selling_price', label: 'Selling Price', number: true },
+    { key: 'min_stock', label: 'Min Stock', number: true },
+  ],
+  categories: [nameField(120), description],
+  shelves: [nameField(120), description],
+  racks: [nameField(120), description, relation('shelve_name', 'Shelf Name', 'shelve_id', 'shelves')],
+  suppliers: [
+    nameField(),
+    { key: 'contact_name', label: 'Contact Name' },
+    { key: 'email', label: 'Email', email: true },
+    { key: 'phone', label: 'Phone' },
+    { key: 'address', label: 'Address' },
+  ],
+};
+
 export const nameKey = (value: unknown) => String(value).trim().toLocaleLowerCase();
 const isBlank = (value: unknown) => value === undefined || value === null || String(value).trim() === '';
 
@@ -139,4 +172,18 @@ export function toImportBodies(
     }
     return body;
   });
+}
+
+/** The app's own rows in import columns (relation ids become names), headed by `title(key)`. */
+export function toExportRows(
+  rows: Row[],
+  fields: ImportField[],
+  namesByEndpoint: Record<string, Map<unknown, string>>,
+  title: (key: string) => string,
+): Row[] {
+  return rows.map((row) =>
+    Object.fromEntries(
+      fields.map((f) => [title(f.key), (f.fk ? namesByEndpoint[f.endpoint!]?.get(row[f.fk]) : row[f.key]) ?? '']),
+    ),
+  );
 }
