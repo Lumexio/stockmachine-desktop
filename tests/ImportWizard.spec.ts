@@ -4,7 +4,12 @@ import { createPinia, setActivePinia } from 'pinia';
 import * as XLSX from 'xlsx';
 import vuetify from '../src/plugins/vuetify';
 import { useI18nStore } from '../src/store/i18n';
+import { useAuthStore } from '../src/store/auth';
+import { apiFetch } from '../src/api/custom-fetch';
 import ImportWizard from '../src/components/generics/ImportWizard.vue';
+
+vi.mock('../src/api/custom-fetch', () => ({ apiFetch: vi.fn() }));
+const api = vi.mocked(apiFetch);
 
 const csvFile = (text: string) => new File([text], 'rows.csv', { type: 'text/csv' });
 const xlsxFile = (rows: object[]) => {
@@ -13,11 +18,14 @@ const xlsxFile = (rows: object[]) => {
   return new File([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], 'rows.xlsx');
 };
 
-function setup(locale = 'en') {
+function setup(locale = 'en', locationId: number | null = 1) {
   const pinia = createPinia();
   setActivePinia(pinia);
   const i18n = useI18nStore();
   i18n.setLocale(locale);
+  const auth = useAuthStore();
+  auth.locations = [{ id: 1, name: 'Main store', org_id: 1 }];
+  auth.currentLocationId = locationId;
   // The dialog teleports to <body>; rendering it inline keeps the wizard inside the wrapper.
   const wrapper = mount(ImportWizard, {
     props: { modelValue: true },
@@ -27,7 +35,11 @@ function setup(locale = 'en') {
 }
 
 describe('ImportWizard', () => {
-  beforeEach(() => localStorage.clear());
+  beforeEach(() => {
+    localStorage.clear();
+    api.mockReset();
+    vi.stubGlobal('alert', vi.fn());
+  });
 
   it('fills {placeholders} in translations and leaves unknown ones alone', () => {
     const { i18n } = setup();
@@ -76,5 +88,59 @@ describe('ImportWizard', () => {
     await vi.waitFor(() => expect(vm.error).toBe(i18n.t('importExport.invalidJson')));
     await wrapper.vm.$nextTick();
     expect(wrapper.find('[data-test="import-next"]').attributes('disabled')).toBeDefined();
+  });
+
+  const productRows = (vm: any) => {
+    vm.selectedEntity = 'products';
+    vm.rawData = [{ Name: 'Cola', Category: 'drinks' }, { Name: 'Chips', Category: 'Snacks' }];
+    vm.mapping = { Name: 'name', Category: 'category_name' };
+  };
+
+  it('saves a sheet in one request and creates missing categories in one more', async () => {
+    const { vm } = setup();
+    productRows(vm);
+    api
+      .mockResolvedValueOnce({ data: [{ id: 9, name: 'Drinks' }] }) // existing categories
+      .mockResolvedValueOnce({ data: [{ id: 10, name: 'Snacks' }] }) // the missing one, created
+      .mockResolvedValueOnce({ message: 'ok' });
+
+    await vm.executeImport();
+
+    expect(api).toHaveBeenCalledTimes(3);
+    expect(api.mock.calls[1][0]).toBe('/categories/import/bulk');
+    expect(JSON.parse(api.mock.calls[1][1]!.body as string)).toEqual({ items: [{ name: 'Snacks' }] });
+    expect(api.mock.calls[2][0]).toBe('/products/import/bulk');
+    expect(JSON.parse(api.mock.calls[2][1]!.body as string)).toEqual({
+      products: [{ name: 'Cola', category_id: 9 }, { name: 'Chips', category_id: 10 }],
+    });
+    expect(vm.error).toBe('');
+  });
+
+  it('names the target location, and refuses "all locations"', async () => {
+    const named = setup();
+    named.vm.step = '4';
+    productRows(named.vm);
+    await named.wrapper.vm.$nextTick();
+    expect(named.wrapper.find('[data-test="import-location"]').text()).toContain('Main store');
+
+    const all = setup('en', 0);
+    all.vm.step = '4';
+    productRows(all.vm);
+    await all.wrapper.vm.$nextTick();
+    expect(all.wrapper.find('[data-test="import-no-location"]').exists()).toBe(true);
+    expect(all.wrapper.find('[data-test="import-location"]').exists()).toBe(false);
+  });
+
+  it('explains the plan limit in the user\'s language', async () => {
+    const { vm, i18n } = setup('es');
+    vm.selectedEntity = 'products';
+    vm.rawData = [{ Name: 'Cola' }];
+    vm.mapping = { Name: 'name' };
+    api.mockRejectedValueOnce(new Error('Product limit reached for Free Plan (50 products maximum). Please upgrade your plan.'));
+
+    await vm.executeImport();
+
+    expect(vm.error).toBe(i18n.t('importExport.planLimit', { count: 1 }));
+    expect(vm.error).toContain('No se importó nada');
   });
 });

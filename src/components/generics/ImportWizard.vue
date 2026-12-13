@@ -87,6 +87,10 @@
             </v-stepper-window-item>
 
             <v-stepper-window-item value="4">
+              <v-alert v-if="!locationName" type="warning" variant="tonal" class="mb-4" data-test="import-no-location">
+                {{ i18n.t('importExport.chooseLocation') }}
+              </v-alert>
+              <p v-else class="mb-4" data-test="import-location">{{ i18n.t('importExport.location', { location: locationName }) }}</p>
               <template v-if="selectedEntity === 'snapshot'">
                 <v-alert type="success" variant="tonal" v-if="!error && !loading">
                   {{ i18n.t('importExport.snapshotValid') }}
@@ -115,7 +119,7 @@
         <v-spacer></v-spacer>
         <v-btn v-if="Number(step) > 1" variant="text" @click="step = String(Number(step) - 1)">{{ i18n.t('importExport.back') }}</v-btn>
         <v-btn v-if="Number(step) < 4" data-test="import-next" color="primary" variant="elevated" @click="nextStep" :disabled="!canGoNext">{{ i18n.t('importExport.next') }}</v-btn>
-        <v-btn v-if="step === '4'" color="success" variant="elevated" @click="executeImport" :loading="loading" :disabled="!!error">{{ i18n.t('importExport.importBtn') }}</v-btn>
+        <v-btn v-if="step === '4'" color="success" variant="elevated" @click="executeImport" :loading="loading" :disabled="!!error || !locationName">{{ i18n.t('importExport.importBtn') }}</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -198,6 +202,9 @@ const canGoNext = computed(() => {
   }
   return true;
 });
+
+// Rows are saved into one location; "all locations" (id 0) has nowhere to put them.
+const locationName = computed(() => (auth.currentLocationId ? auth.locations.find((l) => l.id === auth.currentLocationId)?.name ?? '' : ''));
 
 function getFieldLabel(key: string) {
   return availableFields.value.find(f => f.key === key)?.title ?? key;
@@ -297,20 +304,20 @@ async function nextStep() {
   else if (step.value === '3') step.value = '4';
 }
 
-/** Name -> id for each relation column in use; names that do not exist yet are created. */
+/** Name -> id for each relation column in use; missing names are created in one request. */
 async function relationIds(): Promise<Record<string, Map<string, number>>> {
   const ids: Record<string, Map<string, number>> = {};
   const used = availableFields.value.filter((f) => f.fk && f.endpoint && Object.values(mapping.value).includes(f.key));
   for (const field of used) {
     const existing = (await apiFetch(`/${field.endpoint}`)) as { data: { id: number; name: string }[] };
     const map = new Map(existing.data.map((row) => [nameKey(row.name), row.id]));
-    for (const name of relationNames(rawData.value, mapping.value, field.key)) {
-      if (map.has(nameKey(name))) continue;
-      const created = (await apiFetch(`/${field.endpoint}`, {
+    const missing = relationNames(rawData.value, mapping.value, field.key).filter((name) => !map.has(nameKey(name)));
+    if (missing.length > 0) {
+      const created = (await apiFetch(`/${field.endpoint}/import/bulk`, {
         method: 'POST',
-        body: JSON.stringify({ name }),
-      })) as { data: { id: number } };
-      map.set(nameKey(name), created.data.id);
+        body: JSON.stringify({ items: missing.map((name) => ({ name })) }),
+      })) as { data: { id: number; name: string }[] };
+      for (const row of created.data) map.set(nameKey(row.name), row.id);
     }
     ids[field.fk as string] = map;
   }
@@ -331,46 +338,20 @@ async function executeImport() {
       window.location.reload();
     } else {
       const mappedData = toImportBodies(rawData.value, mapping.value, availableFields.value, await relationIds());
-
       const endpoint = selectedEntity.value;
-      const failedRows: any[] = [];
-      let successCount = 0;
-
-      // Batch requests to prevent browser freeze and handle partial failures
-      const BATCH_SIZE = 10;
-      for (let i = 0; i < mappedData.length; i += BATCH_SIZE) {
-        const batch = mappedData.slice(i, i + BATCH_SIZE);
-        await Promise.all(batch.map(async (item) => {
-          try {
-            await apiFetch(`/${endpoint}`, {
-              method: 'POST',
-              body: JSON.stringify(item)
-            });
-            successCount++;
-          } catch (e: any) {
-            failedRows.push({ item, error: e.message || 'Import failed' });
-          }
-        }));
-      }
-
-      const counts = { ok: successCount, total: mappedData.length, failed: failedRows.length, entity: selectedEntityLabel.value };
-      if (failedRows.length > 0) {
-        const blob = new Blob([JSON.stringify(failedRows, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `import-errors-${endpoint}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        alert(i18n.t('importExport.importPartial', counts));
-      } else {
-        alert(i18n.t('importExport.importDone', counts));
-      }
+      // One request, saved all or nothing: row-by-row requests hit the server's rate limit past ~100 rows.
+      await apiFetch(`/${endpoint}/import/bulk`, {
+        method: 'POST',
+        body: JSON.stringify(endpoint === 'products' ? { products: mappedData } : { items: mappedData }),
+      });
+      alert(i18n.t('importExport.importDone', { total: mappedData.length, entity: selectedEntityLabel.value }));
       window.location.reload();
     }
     close();
   } catch (err: any) {
-    error.value = err.message || i18n.t('importExport.importFailed');
+    error.value = err.message?.includes('Product limit reached')
+      ? i18n.t('importExport.planLimit', { count: rawData.value.length })
+      : err.message || i18n.t('importExport.importFailed');
   } finally {
     loading.value = false;
   }
