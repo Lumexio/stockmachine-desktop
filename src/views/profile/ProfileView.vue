@@ -460,6 +460,7 @@ async function triggerStripeCheckout(targetPlan: 'pro' | 'max', targetAccountTyp
     }
   } catch (e: any) {
     console.error(e);
+    if (e.message?.includes('EMAIL_NOT_VERIFIED')) return alert(i18n.t('auth.verify.required'));
     alert('Failed to initialize Stripe checkout. Ensure your backend is running and your Stripe API keys are valid. Error: ' + (e.message || 'Unknown error'));
   }
 }
@@ -523,7 +524,9 @@ async function sendInvite() {
     }, 4000);
   } catch (e: any) {
     console.error(e);
-    inviteError.value = e.message || 'Failed to send invitation.';
+    inviteError.value = e.message?.includes('EMAIL_NOT_VERIFIED')
+      ? i18n.t('auth.verify.required')
+      : e.message || 'Failed to send invitation.';
   } finally {
     sendingInvite.value = false;
   }

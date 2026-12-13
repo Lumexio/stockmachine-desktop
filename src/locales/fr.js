@@ -241,6 +241,17 @@ export default {
       "resend": "Envoyer un nouveau code",
       "failed": "Une erreur s'est produite. Réessayez."
     },
+    "verify": {
+      "title": "Confirmez votre e-mail",
+      "body": "Nous avons envoyé un code de confirmation à",
+      "code": "Code de confirmation",
+      "submit": "Confirmer",
+      "resend": "Envoyer un nouveau code",
+      "sent": "Un nouveau code est en route. Vérifiez votre boîte de réception.",
+      "invalidCode": "Code invalide ou expiré",
+      "resendFailed": "Impossible d'envoyer un nouveau code. Attendez une minute et réessayez.",
+      "required": "Confirmez d'abord votre e-mail avec le code que nous vous avons envoyé."
+    },
     "changePassword": {
       "title": "Sécurité et mot de passe",
       "currentPassword": "Mot de passe actuel",
