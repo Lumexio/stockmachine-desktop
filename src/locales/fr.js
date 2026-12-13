@@ -375,6 +375,11 @@ export default {
     "moreSkipped": "…et {count} de plus.",
     "nothingToImport": "Aucune ligne ne peut être importée. Vérifiez les lignes ignorées ci-dessous, corrigez le fichier et téléversez-le à nouveau.",
     "skippedRow": "Ligne {row} : {reason}",
+    "templateHint": "Vous ne savez pas quelles colonnes utiliser ? Téléchargez un modèle, remplissez-le et téléversez-le ici.",
+    "downloadTemplate": "Télécharger le modèle",
+    "downloadSkipped": "Télécharger les lignes ignorées",
+    "problemColumn": "Problème",
+    "wasSkipped": "{count} lignes ont été ignorées. Téléchargez-les, corrigez-les et importez-les à nouveau :",
     "problems": {
       "missingName": "le nom est vide",
       "notNumber": "{field} n'est pas un nombre ({value})",

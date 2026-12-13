@@ -382,6 +382,11 @@ export default {
     "moreSkipped": "…and {count} more.",
     "nothingToImport": "No rows can be imported. Check the skipped rows below, fix the file and upload it again.",
     "skippedRow": "Row {row}: {reason}",
+    "templateHint": "Not sure which columns to use? Download a template, fill it in and upload it here.",
+    "downloadTemplate": "Download template",
+    "downloadSkipped": "Download skipped rows",
+    "problemColumn": "Problem",
+    "wasSkipped": "{count} rows were skipped. Download them, fix them and import the file again:",
     "problems": {
       "missingName": "the name is empty",
       "notNumber": "{field} is not a number ({value})",

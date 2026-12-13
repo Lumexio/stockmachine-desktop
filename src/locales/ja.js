@@ -375,6 +375,11 @@ export default {
     "moreSkipped": "…ほか {count} 行。",
     "nothingToImport": "インポートできる行がありません。下のスキップされた行を確認し、ファイルを修正してもう一度アップロードしてください。",
     "skippedRow": "{row} 行目: {reason}",
+    "templateHint": "どの列を使えばよいか分からない場合は、テンプレートをダウンロードして入力し、ここにアップロードしてください。",
+    "downloadTemplate": "テンプレートをダウンロード",
+    "downloadSkipped": "スキップした行をダウンロード",
+    "problemColumn": "問題",
+    "wasSkipped": "{count} 行がスキップされました。ダウンロードして修正し、もう一度インポートしてください:",
     "problems": {
       "missingName": "名前が空です",
       "notNumber": "{field} が数値ではありません ({value})",

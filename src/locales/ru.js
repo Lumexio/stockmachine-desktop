@@ -375,6 +375,11 @@ export default {
     "moreSkipped": "…и ещё {count}.",
     "nothingToImport": "Нет строк для импорта. Проверьте пропущенные строки ниже, исправьте файл и загрузите его снова.",
     "skippedRow": "Строка {row}: {reason}",
+    "templateHint": "Не знаете, какие столбцы нужны? Скачайте шаблон, заполните его и загрузите сюда.",
+    "downloadTemplate": "Скачать шаблон",
+    "downloadSkipped": "Скачать пропущенные строки",
+    "problemColumn": "Проблема",
+    "wasSkipped": "Пропущено строк: {count}. Скачайте их, исправьте и импортируйте снова:",
     "problems": {
       "missingName": "название не заполнено",
       "notNumber": "{field}: не число ({value})",

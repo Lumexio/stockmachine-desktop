@@ -9,6 +9,12 @@ import { apiFetch } from '../src/api/custom-fetch';
 import ImportWizard from '../src/components/generics/ImportWizard.vue';
 
 vi.mock('../src/api/custom-fetch', () => ({ apiFetch: vi.fn() }));
+// Keep the real reader/writer for building test files; only the browser download is replaced.
+vi.mock('xlsx', async (importOriginal) => ({ ...(await importOriginal<typeof import('xlsx')>()), writeFile: vi.fn() }));
+const sheetRows = (call: number) => {
+  const wb = vi.mocked(XLSX.writeFile).mock.calls[call][0];
+  return XLSX.utils.sheet_to_json<unknown[]>(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+};
 const api = vi.mocked(apiFetch);
 
 const csvFile = (text: string) => new File([text], 'rows.csv', { type: 'text/csv' });
@@ -38,6 +44,7 @@ describe('ImportWizard', () => {
   beforeEach(() => {
     localStorage.clear();
     api.mockReset();
+    vi.mocked(XLSX.writeFile).mockReset();
     vi.stubGlobal('alert', vi.fn());
   });
 
@@ -115,6 +122,7 @@ describe('ImportWizard', () => {
       products: [{ name: 'Cola', category_id: 9 }, { name: 'Chips', category_id: 10 }],
     });
     expect(vm.error).toBe('');
+    expect(vm.result).toBe('Imported 2 rows into Products.');
   });
 
   it('names the target location, and refuses "all locations"', async () => {
@@ -179,5 +187,35 @@ describe('ImportWizard', () => {
     const skipped = wrapper.find('[data-test="import-skipped"]').text();
     expect(skipped).toContain('Row 3: Quantity is not a number (x)');
     expect(skipped).toContain('Row 4: "Rice" already exists here');
+  });
+
+  it('downloads a template with the column names in the user\'s language', () => {
+    const { vm } = setup('es');
+    vm.selectedEntity = 'categories';
+
+    vm.downloadTemplate();
+
+    expect(vi.mocked(XLSX.writeFile).mock.calls[0][1]).toBe('stockmachine-categories-template.xlsx');
+    expect(sheetRows(0)).toEqual([['Nombre', 'Descripción']]);
+  });
+
+  it('shows the result instead of a popup, and lets the skipped rows be downloaded to fix', async () => {
+    const { wrapper, vm } = setup();
+    vm.selectedEntity = 'products';
+    vm.rawData = [{ N: 'Cola', P: '2' }, { N: 'Gum', P: 'x' }];
+    vm.mapping = { N: 'name', P: 'quantity' };
+    vm.step = '3';
+    api.mockResolvedValueOnce({ data: [] }).mockResolvedValueOnce({ message: 'ok' });
+    await vm.nextStep();
+    await vm.executeImport();
+    await wrapper.vm.$nextTick();
+
+    expect(window.alert).not.toHaveBeenCalled();
+    expect(wrapper.find('[data-test="import-result"]').text()).toBe('Imported 1 rows into Products.');
+    expect(wrapper.find('[data-test="import-skipped"]').text()).toContain('1 rows were skipped');
+    expect(wrapper.find('[data-test="import-close"]').exists()).toBe(true);
+
+    await wrapper.find('[data-test="import-skipped-download"]').trigger('click');
+    expect(sheetRows(0)).toEqual([['N', 'P', 'Problem'], ['Gum', 'x', 'Quantity is not a number (x)']]);
   });
 });
