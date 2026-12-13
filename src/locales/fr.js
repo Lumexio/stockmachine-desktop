@@ -431,5 +431,9 @@ export default {
     "remove": "Retirer",
     "removeConfirm": "Retirer {name} de cette organisation ? Son compte est conservé, mais il perd l'accès à ses données.",
     "changeFailed": "La modification n'a pas pu être enregistrée. Actualisez la page et réessayez."
+  },
+  "support": {
+    "badge": "Supporter",
+    "buyCoffee": "Offrir un café au développeur"
   }
 };
