@@ -372,7 +372,7 @@ export default {
     "importDone": "{total} lignes importées dans {entity}.",
     "importFailed": "L'importation a échoué.",
     "exportIntro": "Excel exporte les produits (avec stock, prix et codes-barres), catégories, rayons, étagères et fournisseurs de l'emplacement sélectionné, avec les mêmes colonnes que l'importation : vous pouvez modifier le fichier et l'importer à nouveau.",
-    "freePlanExport": "Le plan Free exporte uniquement vers Excel. Passez à un plan supérieur pour les sauvegardes JSON.",
+    "freePlanExport": "Le plan Free exporte uniquement vers Excel. Passez à un plan supérieur pour le CSV et le JSON.",
     "excelFormat": "Excel (.xlsx), une feuille par type",
     "jsonFormat": "Sauvegarde JSON (idéale pour les sauvegardes)",
     "exportBtn": "Tout exporter",
@@ -392,6 +392,7 @@ export default {
     "problemColumn": "Problème",
     "wasSkipped": "{count} lignes ont été ignorées. Téléchargez-les, corrigez-les et importez-les à nouveau :",
     "sheet": "Feuille",
+    "csvFormat": "CSV (.csv), produits uniquement",
     "problems": {
       "missingName": "le nom est vide",
       "notNumber": "{field} n'est pas un nombre ({value})",
@@ -418,5 +419,17 @@ export default {
       "min_stock": "Stock minimum",
       "address": "Adresse"
     }
+  },
+  "billing": {
+    "manage": "Gérer l'abonnement",
+    "portalFailed": "Impossible d'ouvrir la page de l'abonnement. Réessayez dans un instant."
+  },
+  "team": {
+    "actions": "Actions",
+    "makeAdmin": "Nommer administrateur",
+    "makeMember": "Rendre membre",
+    "remove": "Retirer",
+    "removeConfirm": "Retirer {name} de cette organisation ? Son compte est conservé, mais il perd l'accès à ses données.",
+    "changeFailed": "La modification n'a pas pu être enregistrée. Actualisez la page et réessayez."
   }
 };
