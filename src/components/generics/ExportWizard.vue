@@ -2,27 +2,27 @@
   <v-dialog :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" max-width="500" persistent>
     <v-card>
       <v-card-title class="d-flex justify-space-between align-center bg-primary text-white">
-        <span>Global Export Wizard</span>
-        <v-btn icon="mdi-close" variant="text" @click="$emit('update:modelValue', false)"></v-btn>
+        <span>{{ i18n.t('importExport.exportTitle') }}</span>
+        <v-btn icon="mdi-close" variant="text" @click="$emit('update:modelValue', false)" :aria-label="i18n.t('actions.close')"></v-btn>
       </v-card-title>
       
       <v-card-text class="pa-4">
-        <p class="mb-4">Export all data (Products, Categories, Racks, Shelves, Suppliers, History) across all your active locations.</p>
+        <p class="mb-4">{{ i18n.t('importExport.exportIntro') }}</p>
         <v-alert v-if="currentPlan === 'free'" type="info" variant="tonal" class="mb-4">
-          Freemium users are limited to Excel exports. Upgrade to unlock JSON backups.
+          {{ i18n.t('importExport.freePlanExport') }}
         </v-alert>
         <v-alert v-if="error" type="error" class="mb-4">{{ error }}</v-alert>
         
         <v-radio-group v-model="format">
-          <v-radio label="Excel (.xlsx) - Multi-Sheet" value="excel"></v-radio>
-          <v-radio label="JSON Snapshot (Best for backups)" value="json" :disabled="currentPlan === 'free'"></v-radio>
+          <v-radio :label="i18n.t('importExport.excelFormat')" value="excel"></v-radio>
+          <v-radio :label="i18n.t('importExport.jsonFormat')" value="json" :disabled="currentPlan === 'free'"></v-radio>
         </v-radio-group>
       </v-card-text>
       
       <v-card-actions class="pa-4 pt-0">
         <v-spacer></v-spacer>
-        <v-btn variant="text" @click="$emit('update:modelValue', false)">Cancel</v-btn>
-        <v-btn color="primary" variant="elevated" @click="confirmExport" :loading="exporting">Export All Data</v-btn>
+        <v-btn variant="text" @click="$emit('update:modelValue', false)">{{ i18n.t('actions.cancel') }}</v-btn>
+        <v-btn color="primary" variant="elevated" @click="confirmExport" :loading="exporting">{{ i18n.t('importExport.exportBtn') }}</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -32,6 +32,7 @@
 import { ref, computed } from 'vue';
 import * as XLSX from 'xlsx';
 import { useAuthStore } from '@/store/auth';
+import { useI18nStore } from '@/store/i18n';
 import { apiFetch } from '@/api/custom-fetch';
 import { downloadSnapshotFile } from '@/utils/snapshot-file';
 
@@ -39,9 +40,9 @@ const props = defineProps<{ modelValue: boolean }>();
 const emit = defineEmits(['update:modelValue']);
 
 const auth = useAuthStore();
+const i18n = useI18nStore();
 const currentPlan = computed(() => auth.user?.organization?.plan_id || 'free');
 
-const step = ref('1');
 const format = ref('excel');
 const error = ref('');
 const exporting = ref(false);
@@ -65,11 +66,11 @@ async function confirmExport() {
       if (data.suppliers) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.suppliers), 'Suppliers');
       if (data.history) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.history), 'History');
       
-      XLSX.writeFile(wb, `CometPocketMachinery_AllData.${format.value === 'csv' ? 'csv' : 'xlsx'}`);
+      XLSX.writeFile(wb, 'CometPocketMachinery_AllData.xlsx');
     }
     emit('update:modelValue', false);
   } catch (err: any) {
-    error.value = err.message || 'Export failed';
+    error.value = err.message || i18n.t('importExport.exportFailed');
   } finally {
     exporting.value = false;
   }

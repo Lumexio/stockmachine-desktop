@@ -2,64 +2,65 @@
   <v-dialog :model-value="modelValue" @update:model-value="$emit('update:modelValue', $event)" max-width="800" persistent>
     <v-card>
       <v-card-title class="pa-4 bg-primary text-white d-flex justify-space-between align-center">
-        <span>Global Import Wizard</span>
-        <v-btn icon="mdi-close" variant="text" @click="close" color="white" density="comfortable"></v-btn>
+        <span>{{ i18n.t('importExport.importTitle') }}</span>
+        <v-btn icon="mdi-close" variant="text" @click="close" color="white" density="comfortable" :aria-label="i18n.t('actions.close')"></v-btn>
       </v-card-title>
-      
+
       <v-card-text class="pa-4">
         <v-stepper v-model="step" class="elevation-0">
           <v-stepper-header class="elevation-0">
-            <v-stepper-item value="1" title="Select Entity"></v-stepper-item>
+            <v-stepper-item value="1" :title="i18n.t('importExport.stepEntity')"></v-stepper-item>
             <v-divider></v-divider>
-            <v-stepper-item value="2" title="Upload File"></v-stepper-item>
+            <v-stepper-item value="2" :title="i18n.t('importExport.stepFile')"></v-stepper-item>
             <v-divider></v-divider>
-            <v-stepper-item value="3" title="Map Columns"></v-stepper-item>
+            <v-stepper-item value="3" :title="i18n.t('importExport.stepMap')"></v-stepper-item>
             <v-divider></v-divider>
-            <v-stepper-item value="4" title="Confirm"></v-stepper-item>
+            <v-stepper-item value="4" :title="i18n.t('actions.confirm')"></v-stepper-item>
           </v-stepper-header>
 
           <v-stepper-window>
             <v-stepper-window-item value="1">
-              <p class="mb-4">Select the entity you want to import data into.</p>
+              <p class="mb-4">{{ i18n.t('importExport.chooseEntity') }}</p>
               <v-select
                 v-model="selectedEntity"
                 :items="entities"
                 item-title="label"
                 item-value="value"
                 variant="outlined"
-                label="Target Entity"
+                :label="i18n.t('importExport.targetEntity')"
                 @update:modelValue="onEntitySelected"
               ></v-select>
               <v-alert v-if="selectedEntity === 'snapshot'" type="info" variant="tonal" class="mt-4">
-                Snapshot import expects a JSON file containing the full database backup. No column mapping is required.
+                {{ i18n.t('importExport.snapshotHint') }}
               </v-alert>
             </v-stepper-window-item>
 
             <v-stepper-window-item value="2">
               <v-file-input
                 v-model="file"
+                data-test="import-file"
                 :accept="selectedEntity === 'snapshot' ? '.json' : (canImportAll ? '.xlsx, .xls, .csv, .json' : '.xlsx, .xls')"
-                label="Select File"
+                :label="i18n.t('importExport.selectFile')"
                 variant="outlined"
                 prepend-icon="mdi-file-excel"
                 @update:modelValue="handleFileUpload"
               ></v-file-input>
               <v-alert v-if="!canImportAll && selectedEntity !== 'snapshot'" type="info" class="mt-4" variant="tonal">
-                Free plan supports Excel (.xlsx, .xls) imports. Upgrade to Pro/Max for CSV/JSON support.
+                {{ i18n.t('importExport.freePlanImport') }}
               </v-alert>
             </v-stepper-window-item>
 
             <v-stepper-window-item value="3">
               <v-alert v-if="selectedEntity === 'snapshot'" type="info" class="mb-4">
-                Snapshot file uploaded. Click Next to preview the import.
+                {{ i18n.t('importExport.snapshotUploaded') }}
               </v-alert>
               <template v-else>
-                <p class="mb-4">Map your file columns to the database fields.</p>
+                <p class="mb-4">{{ i18n.t('importExport.mapHint') }}</p>
                 <v-table>
                   <thead>
                     <tr>
-                      <th>File Column</th>
-                      <th>Database Field</th>
+                      <th>{{ i18n.t('importExport.fileColumn') }}</th>
+                      <th>{{ i18n.t('importExport.dbField') }}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -69,13 +70,14 @@
                         <v-select
                           v-model="mapping[col]"
                           :items="availableFields"
-                          item-title="label"
+                          item-title="title"
                           item-value="key"
                           variant="outlined"
                           density="compact"
                           hide-details
                           clearable
-                          placeholder="Ignore this column"
+                          :aria-label="col"
+                          :placeholder="i18n.t('importExport.ignoreColumn')"
                         ></v-select>
                       </td>
                     </tr>
@@ -86,17 +88,16 @@
 
             <v-stepper-window-item value="4">
               <template v-if="selectedEntity === 'snapshot'">
-                <v-alert type="success" variant="tonal" v-if="!error">
-                  {{ snapshotPreviewMessage }}
+                <v-alert type="success" variant="tonal" v-if="!error && !loading">
+                  {{ i18n.t('importExport.snapshotValid') }}
                 </v-alert>
-                <v-alert type="error" class="mb-4" v-if="error">{{ error }}</v-alert>
               </template>
               <template v-else>
                 <v-alert type="success" variant="tonal">
-                  Ready to import {{ rawData.length }} records into {{ selectedEntityLabel }}.
+                  {{ i18n.t('importExport.ready', { count: rawData.length, entity: selectedEntityLabel }) }}
                 </v-alert>
                 <div class="mt-4">
-                  <strong>Mapped Fields:</strong>
+                  <strong>{{ i18n.t('importExport.mappedFields') }}</strong>
                   <ul>
                     <li v-for="(dbField, fileCol) in mapping" :key="fileCol">
                       <span v-if="dbField">{{ fileCol }} &rarr; {{ getFieldLabel(dbField) }}</span>
@@ -107,13 +108,14 @@
             </v-stepper-window-item>
           </v-stepper-window>
         </v-stepper>
+        <v-alert v-if="error" type="error" class="mt-4" data-test="import-error">{{ error }}</v-alert>
       </v-card-text>
 
       <v-card-actions class="pa-4 pt-0">
         <v-spacer></v-spacer>
-        <v-btn v-if="Number(step) > 1" variant="text" @click="step = String(Number(step) - 1)">Back</v-btn>
-        <v-btn v-if="Number(step) < 4" color="primary" variant="elevated" @click="nextStep" :disabled="(step === '1' && !selectedEntity) || (step === '2' && !file)">Next</v-btn>
-        <v-btn v-if="step === '4'" color="success" variant="elevated" @click="executeImport" :loading="loading">Import Data</v-btn>
+        <v-btn v-if="Number(step) > 1" variant="text" @click="step = String(Number(step) - 1)">{{ i18n.t('importExport.back') }}</v-btn>
+        <v-btn v-if="Number(step) < 4" data-test="import-next" color="primary" variant="elevated" @click="nextStep" :disabled="!canGoNext">{{ i18n.t('importExport.next') }}</v-btn>
+        <v-btn v-if="step === '4'" color="success" variant="elevated" @click="executeImport" :loading="loading" :disabled="!!error">{{ i18n.t('importExport.importBtn') }}</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
@@ -144,20 +146,16 @@ const loading = ref(false);
 const error = ref('');
 
 const selectedEntity = ref('');
-const snapshotPreviewMessage = ref('');
 const snapshotPayload = ref<any>(null);
 
-const entities = [
-  { label: 'Products', value: 'products' },
-  { label: 'Categories', value: 'categories' },
-  { label: 'Shelves', value: 'shelves' },
-  { label: 'Racks', value: 'racks' },
-  { label: 'Suppliers', value: 'suppliers' },
-  { label: 'All Data (JSON Snapshot)', value: 'snapshot' },
-];
+const entities = computed(() => [
+  ...['products', 'categories', 'shelves', 'racks', 'suppliers'].map((value) => ({ value, label: i18n.t(`navigation.${value}`) })),
+  { value: 'snapshot', label: i18n.t('importExport.snapshotEntity') },
+]);
 
-const selectedEntityLabel = computed(() => entities.find(e => e.value === selectedEntity.value)?.label || '');
+const selectedEntityLabel = computed(() => entities.value.find(e => e.value === selectedEntity.value)?.label || '');
 
+// label is the English column name a file may already use; the shown title is translated.
 const formFieldsMap: Record<string, ImportField[]> = {
   products: [
     { key: 'name', label: 'Name' },
@@ -189,12 +187,20 @@ const formFieldsMap: Record<string, ImportField[]> = {
 
 const availableFields = computed(() => {
   if (!selectedEntity.value || selectedEntity.value === 'snapshot') return [];
-  return formFieldsMap[selectedEntity.value] || [];
+  return (formFieldsMap[selectedEntity.value] || []).map((f) => ({ ...f, title: i18n.t(`importExport.fields.${f.key}`) }));
+});
+
+const canGoNext = computed(() => {
+  if (step.value === '1') return !!selectedEntity.value;
+  if (step.value === '2') {
+    if (!file.value || error.value) return false;
+    return selectedEntity.value === 'snapshot' ? !!snapshotPayload.value : rawData.value.length > 0;
+  }
+  return true;
 });
 
 function getFieldLabel(key: string) {
-  const field = availableFields.value.find(f => f.key === key);
-  return field ? field.label : key;
+  return availableFields.value.find(f => f.key === key)?.title ?? key;
 }
 
 watch(() => props.modelValue, (val) => {
@@ -205,7 +211,6 @@ watch(() => props.modelValue, (val) => {
     fileColumns.value = [];
     mapping.value = {};
     selectedEntity.value = '';
-    snapshotPreviewMessage.value = '';
     snapshotPayload.value = null;
     error.value = '';
   }
@@ -216,46 +221,52 @@ function onEntitySelected() {
   rawData.value = [];
   fileColumns.value = [];
   mapping.value = {};
-  snapshotPreviewMessage.value = '';
+  snapshotPayload.value = null;
+  error.value = '';
 }
 
 async function handleFileUpload(v: any) {
   const f = Array.isArray(v) ? v[0] : v;
-  if (!f) {
-    rawData.value = [];
-    snapshotPayload.value = null;
-    return;
-  }
+  error.value = '';
+  rawData.value = [];
+  fileColumns.value = [];
+  mapping.value = {};
+  snapshotPayload.value = null;
+  if (!f) return;
 
   const reader = new FileReader();
   if (selectedEntity.value === 'snapshot') {
-    reader.onload = async (e) => {
+    reader.onload = (e) => {
       try {
-        const text = e.target?.result as string;
-        snapshotPayload.value = JSON.parse(text);
-      } catch(err) {
-        error.value = 'Invalid JSON file';
+        snapshotPayload.value = JSON.parse(e.target?.result as string);
+      } catch {
+        error.value = i18n.t('importExport.invalidJson');
       }
     };
     reader.readAsText(f);
   } else {
     reader.onload = (e) => {
-      const data = e.target?.result;
-      const workbook = XLSX.read(data, { type: 'array' });
-      const firstSheetName = workbook.SheetNames[0];
-      const worksheet = workbook.Sheets[firstSheetName];
-      // defval keeps columns that are empty in the first row, so they can still be mapped.
-      const json = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
-      
-      if (json.length > 0) {
-        rawData.value = json as any[];
-        fileColumns.value = Object.keys(json[0] as any);
-        
-        fileColumns.value.forEach(col => {
-          const match = availableFields.value.find(f => f.label.toLowerCase() === col.toLowerCase() || f.key.toLowerCase() === col.toLowerCase());
-          if (match) mapping.value[col] = match.key;
-        });
+      let json: Record<string, unknown>[];
+      try {
+        const workbook = XLSX.read(e.target?.result, { type: 'array' });
+        const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+        // defval keeps columns that are empty in the first row, so they can still be mapped.
+        json = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
+      } catch {
+        error.value = i18n.t('importExport.unreadableFile');
+        return;
       }
+      if (json.length === 0) {
+        error.value = i18n.t('importExport.emptyFile');
+        return;
+      }
+      rawData.value = json;
+      fileColumns.value = Object.keys(json[0]);
+      fileColumns.value.forEach(col => {
+        const header = col.trim().toLowerCase();
+        const match = availableFields.value.find(f => [f.key, f.label, f.title].some(n => n.toLowerCase() === header));
+        if (match) mapping.value[col] = match.key;
+      });
     };
     reader.readAsArrayBuffer(f);
   }
@@ -268,15 +279,14 @@ async function nextStep() {
       step.value = '4';
       loading.value = true;
       try {
-        const res = await apiFetch('/snapshots/catalog/import', {
+        await apiFetch('/snapshots/catalog/import', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ snapshot: snapshotPayload.value, dryRun: true })
-        }) as any;
-        snapshotPreviewMessage.value = res.message || 'Snapshot valid.';
+        });
         error.value = '';
       } catch (err: any) {
-        error.value = err.message || 'Failed to preview snapshot';
+        error.value = err.message || i18n.t('importExport.previewFailed');
       } finally {
         loading.value = false;
       }
@@ -317,7 +327,7 @@ async function executeImport() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ snapshot: snapshotPayload.value, dryRun: false })
       });
-      alert('Snapshot imported successfully!');
+      alert(i18n.t('importExport.snapshotDone'));
       window.location.reload();
     } else {
       const mappedData = toImportBodies(rawData.value, mapping.value, availableFields.value, await relationIds());
@@ -326,6 +336,7 @@ async function executeImport() {
       const failedRows: any[] = [];
       let successCount = 0;
 
+      // Batch requests to prevent browser freeze and handle partial failures
       const BATCH_SIZE = 10;
       for (let i = 0; i < mappedData.length; i += BATCH_SIZE) {
         const batch = mappedData.slice(i, i + BATCH_SIZE);
@@ -342,6 +353,7 @@ async function executeImport() {
         }));
       }
 
+      const counts = { ok: successCount, total: mappedData.length, failed: failedRows.length, entity: selectedEntityLabel.value };
       if (failedRows.length > 0) {
         const blob = new Blob([JSON.stringify(failedRows, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -350,15 +362,15 @@ async function executeImport() {
         a.download = `import-errors-${endpoint}.json`;
         a.click();
         URL.revokeObjectURL(url);
-        alert(`Imported ${successCount}/${mappedData.length}. ${failedRows.length} failed. Downloading error log...`);
+        alert(i18n.t('importExport.importPartial', counts));
       } else {
-        alert(`Imported ${successCount}/${mappedData.length} records into ${selectedEntityLabel.value}`);
+        alert(i18n.t('importExport.importDone', counts));
       }
       window.location.reload();
     }
     close();
   } catch (err: any) {
-    error.value = err.message || 'Import failed';
+    error.value = err.message || i18n.t('importExport.importFailed');
   } finally {
     loading.value = false;
   }

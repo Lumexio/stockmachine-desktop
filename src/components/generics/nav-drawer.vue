@@ -20,12 +20,12 @@
     <v-menu v-if="auth.isAuthenticated" offset-y transition="scale-transition">
       <template v-slot:activator="{ props }">
         <v-btn v-bind="props" variant="outlined" class="mr-2 text-none" prepend-icon="mdi-swap-vertical">
-          Data
+          {{ i18n.t('actions.data') }}
         </v-btn>
       </template>
       <v-list elevation="8" rounded="xl" class="pa-2 mt-1" min-width="200">
-        <v-list-item prepend-icon="mdi-import" @click="triggerImportWizard" title="Import" />
-        <v-list-item prepend-icon="mdi-export" @click="triggerExportWizard" title="Export" />
+        <v-list-item prepend-icon="mdi-import" @click="triggerImportWizard" :title="i18n.t('actions.import')" />
+        <v-list-item prepend-icon="mdi-export" @click="triggerExportWizard" :title="i18n.t('importExport.export')" />
       </v-list>
     </v-menu>
     <!-- Location Switcher (Admin/Owner only) -->
