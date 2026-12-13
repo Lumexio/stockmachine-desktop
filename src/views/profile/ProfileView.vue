@@ -56,6 +56,19 @@
     <v-card v-if="auth.isAuthenticated" class="mb-6 elevation-1">
       <v-card-title class="text-h6 pa-4 d-flex align-center justify-space-between bg-surface-variant bg-opacity-20">
         <span class="font-weight-bold">Plan & Subscription</span>
+        <v-spacer />
+        <v-btn
+          v-if="canManageSubscription"
+          variant="tonal"
+          size="small"
+          class="mr-2"
+          prepend-icon="mdi-credit-card-settings-outline"
+          :loading="openingPortal"
+          data-test="manage-subscription"
+          @click="openBillingPortal"
+        >
+          {{ i18n.t('billing.manage') }}
+        </v-btn>
         <v-chip :color="currentPlan === 'max' ? 'success' : currentPlan === 'pro' ? 'info' : 'warning'" variant="elevated" size="small" class="font-weight-bold tracking-tight px-4">
           {{ currentPlan.toUpperCase() }} PLAN
         </v-chip>
@@ -190,6 +203,7 @@
               <th class="text-left">Name</th>
               <th class="text-left">Email</th>
               <th class="text-left">Role</th>
+              <th class="text-right">{{ i18n.t('team.actions') }}</th>
             </tr>
           </thead>
           <tbody>
@@ -200,6 +214,22 @@
                 <v-chip size="x-small" :color="member.role === 'owner' ? 'primary' : 'secondary'">
                   {{ member.role }}
                 </v-chip>
+              </td>
+              <td class="text-right">
+                <template v-if="canManageMember(member)">
+                  <v-btn
+                    v-if="auth.user?.role === 'owner'"
+                    variant="text"
+                    size="small"
+                    :data-test="`member-role-${member.id}`"
+                    @click="changeMemberRole(member, member.role === 'admin' ? 'member' : 'admin')"
+                  >
+                    {{ i18n.t(member.role === 'admin' ? 'team.makeMember' : 'team.makeAdmin') }}
+                  </v-btn>
+                  <v-btn variant="text" size="small" color="error" :data-test="`member-remove-${member.id}`" @click="removeMember(member)">
+                    {{ i18n.t('team.remove') }}
+                  </v-btn>
+                </template>
               </td>
             </tr>
           </tbody>
@@ -411,6 +441,47 @@ function onFileChange(event: Event) {
   } else {
     profileForm.value.photo_url = '';
     photoChanged.value = true;
+  }
+}
+
+// Stripe's customer portal handles cancelling, card changes and invoices; only the owner pays.
+const openingPortal = ref(false);
+const canManageSubscription = computed(() => auth.user?.role === 'owner' && currentPlan.value !== 'free');
+
+async function openBillingPortal() {
+  openingPortal.value = true;
+  try {
+    const url = ((await apiFetch('/billing/portal-session', { method: 'POST' })) as { data: { url: string } }).data.url;
+    (window as any).api.send('toMain', { type: 'openExternal', url });
+  } catch {
+    alert(i18n.t('billing.portalFailed'));
+  } finally {
+    openingPortal.value = false;
+  }
+}
+
+/** Owners manage everyone but themselves; admins manage members. The server enforces the same rules. */
+function canManageMember(member: { id: number; role: string }) {
+  if (member.role === 'owner' || member.id === auth.user?.id) return false;
+  return auth.user?.role === 'owner' || (auth.user?.role === 'admin' && member.role === 'member');
+}
+
+async function changeMemberRole(member: { id: number; role: string }, role: 'admin' | 'member') {
+  try {
+    await apiFetch(`/users/${member.id}/role`, { method: 'PUT', body: JSON.stringify({ role }) });
+    member.role = role;
+  } catch {
+    alert(i18n.t('team.changeFailed'));
+  }
+}
+
+async function removeMember(member: { id: number; name: string }) {
+  if (!confirm(i18n.t('team.removeConfirm', { name: member.name }))) return;
+  try {
+    await apiFetch(`/users/${member.id}`, { method: 'DELETE' });
+    teamMembers.value = teamMembers.value.filter((m) => m.id !== member.id);
+  } catch {
+    alert(i18n.t('team.changeFailed'));
   }
 }
 

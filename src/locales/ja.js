@@ -372,7 +372,7 @@ export default {
     "importDone": "{total} 行を {entity} にインポートしました。",
     "importFailed": "インポートに失敗しました。",
     "exportIntro": "Excel では、選択中の拠点の商品 (在庫・価格・バーコード付き)、カテゴリ、棚、ラック、仕入先を、インポートと同じ列でエクスポートします。ファイルを編集してそのままインポートできます。",
-    "freePlanExport": "Free プランでは Excel 形式のみエクスポートできます。JSON バックアップを使うにはアップグレードしてください。",
+    "freePlanExport": "Free プランでは Excel 形式のみエクスポートできます。CSV と JSON を使うにはアップグレードしてください。",
     "excelFormat": "Excel (.xlsx)、種類ごとに1シート",
     "jsonFormat": "JSON バックアップ (バックアップに最適)",
     "exportBtn": "すべてエクスポート",
@@ -392,6 +392,7 @@ export default {
     "problemColumn": "問題",
     "wasSkipped": "{count} 行がスキップされました。ダウンロードして修正し、もう一度インポートしてください:",
     "sheet": "シート",
+    "csvFormat": "CSV (.csv)、商品のみ",
     "problems": {
       "missingName": "名前が空です",
       "notNumber": "{field} が数値ではありません ({value})",
@@ -418,5 +419,17 @@ export default {
       "min_stock": "最低在庫",
       "address": "住所"
     }
+  },
+  "billing": {
+    "manage": "サブスクリプションを管理",
+    "portalFailed": "サブスクリプションのページを開けませんでした。少し待ってからもう一度お試しください。"
+  },
+  "team": {
+    "actions": "操作",
+    "makeAdmin": "管理者にする",
+    "makeMember": "メンバーにする",
+    "remove": "削除",
+    "removeConfirm": "{name} をこの組織から外しますか? アカウントは残りますが、この組織のデータにはアクセスできなくなります。",
+    "changeFailed": "変更を保存できませんでした。ページを再読み込みしてもう一度お試しください。"
   }
 };

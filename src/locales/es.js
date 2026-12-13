@@ -379,7 +379,7 @@ export default {
     "importDone": "Se importaron {total} filas en {entity}.",
     "importFailed": "La importación falló.",
     "exportIntro": "Excel exporta los productos (con existencias, precios y códigos de barras), categorías, repisas, estantes y proveedores de la ubicación seleccionada, con las mismas columnas que usa la importación, para que puedas editar el archivo e importarlo de nuevo.",
-    "freePlanExport": "El plan Free solo exporta a Excel. Mejora tu plan para obtener copias en JSON.",
+    "freePlanExport": "El plan Free solo exporta a Excel. Mejora tu plan para obtener CSV y JSON.",
     "excelFormat": "Excel (.xlsx), una hoja por tipo",
     "jsonFormat": "Copia JSON (ideal para respaldos)",
     "exportBtn": "Exportar todo",
@@ -399,6 +399,7 @@ export default {
     "problemColumn": "Problema",
     "wasSkipped": "Se omitieron {count} filas. Descárgalas, corrígelas e impórtalas de nuevo:",
     "sheet": "Hoja",
+    "csvFormat": "CSV (.csv), solo productos",
     "problems": {
       "missingName": "el nombre está vacío",
       "notNumber": "{field} no es un número ({value})",
@@ -425,5 +426,17 @@ export default {
       "min_stock": "Stock mínimo",
       "address": "Dirección"
     }
+  },
+  "billing": {
+    "manage": "Administrar suscripción",
+    "portalFailed": "No se pudo abrir la página de la suscripción. Inténtalo de nuevo en un momento."
+  },
+  "team": {
+    "actions": "Acciones",
+    "makeAdmin": "Hacer administrador",
+    "makeMember": "Hacer miembro",
+    "remove": "Quitar",
+    "removeConfirm": "¿Quitar a {name} de esta organización? Conserva su cuenta, pero pierde el acceso a sus datos.",
+    "changeFailed": "No se pudo guardar el cambio. Recarga la página e inténtalo de nuevo."
   }
 };
