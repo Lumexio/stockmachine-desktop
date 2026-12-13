@@ -1,99 +1,63 @@
-# STOCKMACHINE
+# STOCKMACHINE Desktop
 
 [![AI Ready](https://img.shields.io/badge/AI--Ready-yes-brightgreen?style=flat)](https://github.com/johnpapa/ai-ready)
 
-STOCKMACHINE is a multilingual inventory management application designed to help users efficiently manage products, categories, racks, and shelves. The application supports multiple languages, including English, Spanish, French, Japanese, and Russian.
+Electron (Electron Forge, Vue 3, Vuetify) desktop app for STOCKMACHINE, for
+Windows and Linux. It keeps a local copy of the data so it works offline and
+syncs with the backend when online.
+
+Downloads: GitHub Releases of this repository (Windows `.exe`, Linux `.deb`).
+
+The full feature matrix (web, desktop, mobile), plan limits and MVP status are
+in [`../MVP.md`](../MVP.md) in the StockMachine workspace folder.
 
 ## Features
 
-### Multilingual Support
-STOCKMACHINE provides localization for the following languages:
-- **English (en)**
-- **Spanish (es)**
-- **French (fr)**
-- **Japanese (ja)**
-- **Russian (ru)**
+- Sign up, sign in, password reset and change, and email confirmation (a banner
+  asks for the emailed code until it is entered).
+- Organizations, locations and member invitations.
+- Products, categories, shelves, racks and suppliers, with barcodes.
+- Stock entry and withdrawal, and the dashboard.
+- Offline use: a local database (IndexedDB) plus a queue of changes that syncs
+  when the connection returns.
+- Import wizard: Excel (all plans), CSV and JSON (Pro and Max), with row
+  preview, skipped-row list, templates and all-or-nothing saves.
+- Export wizard: re-importable Excel, or a JSON catalog backup (Pro and Max);
+  CSV export from the Data menu.
+- Plan upgrade through Stripe checkout.
+- Five languages (en, es, fr, ja, ru), light and dark themes.
 
-### Navigation
-The application includes navigation for:
-- Products
-- Categories
-- Racks
-- Shelves
+Not available on desktop yet: a History screen, Google Drive sync (it points to
+the web app), PDF reports, team member removal or role changes. See `MVP.md`.
 
-### Actions
-Users can perform the following actions:
-- Create
-- Edit
-- Delete
-- Save
-- Cancel
-- Close
-- Confirm
-- Import
-- Export stock
+## Setup
 
-### Modals
-The application includes modals for:
-- Delete confirmation
-- Import data (with file selection)
-
-### Messages
-Feedback messages are provided for success and error scenarios:
-- **Success**: Created, updated, deleted, imported, and exported records.
-- **Error**: Issues during creation, update, deletion, import, and export.
-
-### Common Features
-- Search functionality
-- Actions menu
-
-### Tables
-Management tables are available for:
-- **Products**: Includes columns for name, category, shelve, rack, quantity, and description.
-- **Categories**: Includes columns for ID, name, and description.
-- **Shelves**: Includes columns for ID and name.
-- **Racks**: Includes columns for ID, name, and shelve.
-
-### Forms
-Forms include:
-- Labels for importing data and managing products, categories, shelves, and racks.
-- Placeholders for user input (e.g., name, description, quantity, price, category, shelve, rack).
-- Validation messages for required fields.
-
-## Localization Files
-
-The localization files are located in the `src/locales` directory and include:
-- `en.js` for English
-- `es.js` for Spanish
-- `fr.js` for French
-- `ja.js` for Japanese
-- `ru.js` for Russian
-
-Each file contains translations for the application's UI elements, messages, and forms.
-
-## Getting Started
-
-### Installation
-1. Clone the repository:
-   ```bash
-   git clone <repository-url>
-   
-   
-Navigate to the project directory:
-   ```bash
-   cd ps-electron
-   ```
-3. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-### Running the Application
-Start the application:
 ```bash
+npm ci
 npm start
 ```
 
+`xlsx` is installed from `vendor/xlsx-0.20.3.tgz` (the SheetJS release with the
+security fixes; npm only has 0.18.5). Keep that file in the repository.
+
+## Validation
+
+```bash
+npm test
+npm run make   # or make-win / make-linux for one platform
+```
+
+There is no linter for this repository yet.
+
+## Releases
+
+Pushing a `v*` tag runs `.github/workflows/release-desktop.yml`, which builds
+the Windows and Linux installers and publishes a GitHub Release. Merge to
+`master` first, then tag (for example `v1.0.116`).
+
 ## Contributing
 
-Fork the repository and create a focused branch. Install with `npm ci`, run `npm test`, and package with `npm run package-linux` (or the platform-specific package command) before opening a pull request. Keep Electron APIs behind the preload bridge, preserve offline IndexedDB behavior, and update all five locale files when user-facing text changes.
+Create a focused branch. Keep `contextIsolation: true` and
+`nodeIntegration: false`, expose Electron APIs only through the preload bridge,
+preserve the offline database behavior, and update all five locale files for
+visible text. Run the validation commands above before opening a pull request.
