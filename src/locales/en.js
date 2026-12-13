@@ -379,7 +379,7 @@ export default {
     "importDone": "Imported {total} rows into {entity}.",
     "importFailed": "Import failed.",
     "exportIntro": "Excel exports the products (with stock, prices and barcodes), categories, shelves, racks and suppliers of the selected location, in the same columns the import uses, so you can edit the file and import it again.",
-    "freePlanExport": "The Free plan exports to Excel only. Upgrade to unlock JSON backups.",
+    "freePlanExport": "The Free plan exports to Excel only. Upgrade to unlock CSV and JSON.",
     "excelFormat": "Excel (.xlsx), one sheet per type",
     "jsonFormat": "JSON backup (best for backups)",
     "exportBtn": "Export all data",
@@ -399,6 +399,7 @@ export default {
     "problemColumn": "Problem",
     "wasSkipped": "{count} rows were skipped. Download them, fix them and import the file again:",
     "sheet": "Sheet",
+    "csvFormat": "CSV (.csv), products only",
     "problems": {
       "missingName": "the name is empty",
       "notNumber": "{field} is not a number ({value})",
@@ -425,5 +426,17 @@ export default {
       "min_stock": "Minimum stock",
       "address": "Address"
     }
+  },
+  "billing": {
+    "manage": "Manage subscription",
+    "portalFailed": "Could not open the subscription page. Try again in a moment."
+  },
+  "team": {
+    "actions": "Actions",
+    "makeAdmin": "Make admin",
+    "makeMember": "Make member",
+    "remove": "Remove",
+    "removeConfirm": "Remove {name} from this organization? They keep their account but lose access to its data.",
+    "changeFailed": "The change could not be saved. Refresh the page and try again."
   }
 };
