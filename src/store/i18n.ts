@@ -29,9 +29,10 @@ export const useI18nStore = defineStore('i18n', {
     currentLocale: (state): string => state.locale,
     t:
       (state) =>
-      (key: string): string => {
-        const keys = key.split('.');
-        return getNestedValue(messages[state.locale], keys) ?? key;
+      (key: string, params?: Record<string, string | number>): string => {
+        const text = getNestedValue(messages[state.locale], key.split('.')) ?? key;
+        // {name} placeholders let each language put numbers where its grammar wants them.
+        return params ? text.replace(/\{(\w+)\}/g, (m, name) => (name in params ? String(params[name]) : m)) : text;
       },
   },
   actions: {
