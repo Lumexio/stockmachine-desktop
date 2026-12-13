@@ -9,6 +9,8 @@ export interface User {
   account_type?: 'individual' | 'team';
   photo_url?: string | null;
   org_id: number | null;
+  // false until the emailed code is entered; older servers omit it.
+  email_verified?: boolean;
   organization?: {
     id: number;
     name: string;
