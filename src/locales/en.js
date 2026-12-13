@@ -438,5 +438,9 @@ export default {
     "remove": "Remove",
     "removeConfirm": "Remove {name} from this organization? They keep their account but lose access to its data.",
     "changeFailed": "The change could not be saved. Refresh the page and try again."
+  },
+  "support": {
+    "badge": "Supporter",
+    "buyCoffee": "Buy the dev a coffee"
   }
 };
