@@ -15,6 +15,7 @@
         
         <v-radio-group v-model="format">
           <v-radio :label="i18n.t('importExport.excelFormat')" value="excel"></v-radio>
+          <v-radio :label="i18n.t('importExport.csvFormat')" value="csv" :disabled="currentPlan === 'free'" data-test="export-csv"></v-radio>
           <v-radio :label="i18n.t('importExport.jsonFormat')" value="json" :disabled="currentPlan === 'free'"></v-radio>
         </v-radio-group>
       </v-card-text>
@@ -50,6 +51,15 @@ const format = ref('excel');
 const error = ref('');
 const exporting = ref(false);
 
+function downloadText(text: string, fileName: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 async function confirmExport() {
   exporting.value = true;
   error.value = '';
@@ -62,13 +72,18 @@ async function confirmExport() {
       const lists = (await Promise.all(EXPORTED.map((type) => apiFetch(`/${type}`)))) as { data: Record<string, unknown>[] }[];
       const names = Object.fromEntries(EXPORTED.map((type, i) => [type, new Map(lists[i].data.map((row) => [row.id, String(row.name)]))]));
       const title = (key: string) => i18n.t(`importExport.fields.${key}`);
-      const wb = XLSX.utils.book_new();
-      EXPORTED.forEach((type, i) => {
-        const fields = IMPORT_FIELDS[type];
-        const sheet = XLSX.utils.json_to_sheet(toExportRows(lists[i].data, fields, names, title), { header: fields.map((f) => title(f.key)) });
-        XLSX.utils.book_append_sheet(wb, sheet, i18n.t(`navigation.${type}`).slice(0, 31));
-      });
-      XLSX.writeFile(wb, 'CometPocketMachinery_AllData.xlsx');
+      const sheetFor = (i: number) => {
+        const fields = IMPORT_FIELDS[EXPORTED[i]];
+        return XLSX.utils.json_to_sheet(toExportRows(lists[i].data, fields, names, title), { header: fields.map((f) => title(f.key)) });
+      };
+      if (format.value === 'csv') {
+        // CSV holds one table: the products, in the import's columns. The BOM keeps accents in Excel.
+        downloadText('\ufeff' + XLSX.utils.sheet_to_csv(sheetFor(0)), 'CometPocketMachinery_Products.csv', 'text/csv');
+      } else {
+        const wb = XLSX.utils.book_new();
+        EXPORTED.forEach((type, i) => XLSX.utils.book_append_sheet(wb, sheetFor(i), i18n.t(`navigation.${type}`).slice(0, 31)));
+        XLSX.writeFile(wb, 'CometPocketMachinery_AllData.xlsx');
+      }
     }
     emit('update:modelValue', false);
   } catch (err: any) {

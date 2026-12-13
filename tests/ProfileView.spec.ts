@@ -34,3 +34,66 @@ describe('ProfileView (desktop F-009)', () => {
     expect(JSON.parse(save![1].body)).toEqual({ name: 'Ann' });
   });
 });
+
+describe('ProfileView subscription and team administration', () => {
+  const members = [
+    { id: 1, name: 'Ann', email: 'a@x.io', role: 'owner' },
+    { id: 2, name: 'Bea', email: 'b@x.io', role: 'admin' },
+    { id: 3, name: 'Cal', email: 'c@x.io', role: 'member' },
+  ];
+  let api: { send: ReturnType<typeof vi.fn> };
+
+  async function mountAs(id: number, role: string) {
+    apiFetch.mockReset();
+    apiFetch.mockImplementation(async (path: string) => {
+      if (path === '/users') return { data: members.map((m) => ({ ...m })) };
+      if (path === '/billing/portal-session') return { data: { url: 'https://billing.stripe.test/p' } };
+      return { data: {} };
+    });
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, json: async () => ({}) })));
+    vi.stubGlobal('location', { href: '' });
+    vi.stubGlobal('confirm', vi.fn(() => true));
+    api = { send: vi.fn() };
+    vi.stubGlobal('api', api);
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    useAuthStore().$patch({
+      accessToken: 't',
+      user: { id, name: 'U', email: 'u@x.io', role, account_type: 'team', organization: { plan_id: 'max', account_type: 'team' } } as any,
+    });
+    const wrapper = mount(ProfileView, { global: { plugins: [pinia, vuetify], stubs: { CheckoutModal: true, ChangePasswordCard: true } } });
+    await flushPromises();
+    return wrapper;
+  }
+
+  it('lets the owner open the Stripe portal and manage everyone but themselves', async () => {
+    const wrapper = await mountAs(1, 'owner');
+
+    await wrapper.find('[data-test="manage-subscription"]').trigger('click');
+    await flushPromises();
+    expect(apiFetch).toHaveBeenCalledWith('/billing/portal-session', { method: 'POST' });
+    expect(api.send).toHaveBeenCalledWith('toMain', { type: 'openExternal', url: 'https://billing.stripe.test/p' });
+
+    expect(wrapper.find('[data-test="member-remove-1"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test="member-role-2"]').exists()).toBe(true);
+
+    await wrapper.find('[data-test="member-role-3"]').trigger('click');
+    await flushPromises();
+    expect(apiFetch).toHaveBeenCalledWith('/users/3/role', { method: 'PUT', body: JSON.stringify({ role: 'admin' }) });
+
+    await wrapper.find('[data-test="member-remove-2"]').trigger('click');
+    await flushPromises();
+    expect(apiFetch).toHaveBeenCalledWith('/users/2', { method: 'DELETE' });
+    expect(wrapper.find('[data-test="member-remove-2"]').exists()).toBe(false);
+  });
+
+  it('lets an admin remove members only, without billing or role changes', async () => {
+    const wrapper = await mountAs(2, 'admin');
+
+    expect(wrapper.find('[data-test="manage-subscription"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test="member-role-3"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test="member-remove-2"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test="member-remove-3"]').exists()).toBe(true);
+  });
+});
+

@@ -77,4 +77,23 @@ describe('ExportWizard (Excel)', () => {
     await vi.waitFor(() => expect(vm.sheetName).toBe('Proveedores'));
     expect(vm.rawData[0]).toMatchObject({ Nombre: 'Acme', 'Correo electrónico': 'sales@acme.test' });
   });
+
+  it('exports products as CSV with a BOM, in the import columns', async () => {
+    let blob: Blob | undefined;
+    vi.stubGlobal('URL', { ...URL, createObjectURL: (b: Blob) => { blob = b; return 'blob:x'; }, revokeObjectURL: vi.fn() });
+    const wrapper = mountWizard(ExportWizard);
+    (wrapper.vm as any).format = 'csv';
+
+    await (wrapper.vm as any).confirmExport();
+
+    const text = await blob!.text();
+    expect(text.charCodeAt(0)).toBe(0xfeff);
+    expect(text.slice(1).split('\n')).toEqual([
+      'Name,Quantity,Description,Category name,Shelf name,Rack name,Supplier name,Barcode,Cost price,Selling price,Minimum stock',
+      'Cola,24,Cold,Drinks,A,A1,Acme,7501234567890,0.8,1.5,6',
+    ]);
+    expect(XLSX.writeFile).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
 });
+
