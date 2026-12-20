@@ -125,7 +125,7 @@
     <!-- Invite Code Dialog -->
     <v-dialog v-model="inviteModalOpen" max-width="400">
       <v-card>
-        <v-card-title class="text-h6 pa-4 bg-primary text-white">Accept Invitation</v-card-title>
+        <v-card-title class="text-h6 pa-4">Accept Invitation</v-card-title>
         <v-card-text class="pa-6">
           <p class="text-body-2 mb-4">Enter the 6-character invite code you received via email.</p>
           <v-text-field
@@ -153,7 +153,7 @@
     <!-- Conflict Modal -->
     <v-dialog v-model="conflictModalOpen" max-width="500" persistent>
       <v-card>
-        <v-card-title class="text-h6 pa-4 bg-warning text-white">Unsaved Offline Data Detected</v-card-title>
+        <v-card-title class="text-h6 pa-4 bg-warning">Unsaved Offline Data Detected</v-card-title>
         <v-card-text class="pa-6">
           <p class="text-body-2 mb-4">You have data created locally. Registering an account will overwrite your local workspace.</p>
           <p class="text-body-2 mb-4 font-weight-bold">Do you want to export a backup before registering?</p>
@@ -161,7 +161,7 @@
         <v-card-actions class="d-flex justify-end gap-2 pa-4">
           <v-btn variant="text" @click="conflictModalOpen = false">Cancel</v-btn>
           <v-btn color="error" variant="tonal" @click="proceedWithRegister" :loading="loading">Discard & Register</v-btn>
-          <v-btn color="success" variant="elevated" @click="exportLocalBackup" :loading="exportingBackup" prepend-icon="mdi-download">Export Backup (.xlsx)</v-btn>
+          <v-btn color="success" @click="exportLocalBackup" :loading="exportingBackup" prepend-icon="mdi-download">Export Backup (.xlsx)</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>

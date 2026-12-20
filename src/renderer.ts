@@ -1,4 +1,5 @@
 import './index.css';
+import './styles/cpm.css';
 import { createApp } from 'vue';
 import vuetify from './plugins/vuetify';
 import router from './router';

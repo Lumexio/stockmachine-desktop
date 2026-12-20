@@ -7,20 +7,20 @@ describe('Main Store', () => {
     setActivePinia(createPinia());
   });
 
-  it('should initialize with default light scheme', () => {
+  it('should initialize with the default dark scheme (long sessions)', () => {
     const store = useStore();
-    expect(store.isDarkMode).toBe('default-light');
-    expect(store.hasDarkMode).toBe('default-light');
+    expect(store.isDarkMode).toBe('default-dark');
+    expect(store.hasDarkMode).toBe('default-dark');
   });
 
   it('should toggle dark mode state', () => {
     const store = useStore();
     store.setDarkMode();
-    expect(store.isDarkMode).toBe('default-dark');
-    expect(store.hasDarkMode).toBe('default-dark');
+    expect(store.isDarkMode).toBe('default-light');
+    expect(store.hasDarkMode).toBe('default-light');
 
     store.setDarkMode();
-    expect(store.isDarkMode).toBe('default-light');
+    expect(store.isDarkMode).toBe('default-dark');
   });
 
   it('should set custom color scheme', () => {

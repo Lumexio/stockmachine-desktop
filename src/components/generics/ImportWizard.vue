@@ -155,10 +155,10 @@
 
       <v-card-actions class="pa-4 pt-0">
         <v-spacer></v-spacer>
-        <v-btn v-if="result" color="primary" variant="elevated" data-test="import-close" @click="close">{{ i18n.t('actions.close') }}</v-btn>
+        <v-btn v-if="result" color="primary" data-test="import-close" @click="close">{{ i18n.t('actions.close') }}</v-btn>
         <v-btn v-if="Number(step) > 1 && !result" variant="text" @click="step = String(Number(step) - 1)">{{ i18n.t('importExport.back') }}</v-btn>
-        <v-btn v-if="Number(step) < 4" data-test="import-next" color="primary" variant="elevated" @click="nextStep" :disabled="!canGoNext">{{ i18n.t('importExport.next') }}</v-btn>
-        <v-btn v-if="step === '4' && !result" color="success" variant="elevated" @click="executeImport" :loading="loading" :disabled="!!error || !locationName || (selectedEntity !== 'snapshot' && !checked.keep.length)">{{ i18n.t('importExport.importBtn') }}</v-btn>
+        <v-btn v-if="Number(step) < 4" data-test="import-next" color="primary" @click="nextStep" :disabled="!canGoNext">{{ i18n.t('importExport.next') }}</v-btn>
+        <v-btn v-if="step === '4' && !result" color="success" @click="executeImport" :loading="loading" :disabled="!!error || !locationName || (selectedEntity !== 'snapshot' && !checked.keep.length)">{{ i18n.t('importExport.importBtn') }}</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>

@@ -1,9 +1,9 @@
 <template>
   <v-dialog v-model="isOpen" max-width="600" persistent transition="dialog-bottom-transition">
-    <v-card class="glass-modal rounded-xl border-thin">
+    <v-card class="glass-modal border-thin">
       <v-card-title class="d-flex justify-space-between align-center px-6 py-4">
         <span class="text-h5 font-weight-bold tracking-tight">Complete Subscription</span>
-        <v-btn icon="mdi-close" variant="tonal" size="small" rounded="lg" @click="closeModal" />
+        <v-btn icon="mdi-close" variant="tonal" size="small" @click="closeModal" />
       </v-card-title>
       
       <v-divider class="opacity-20" />

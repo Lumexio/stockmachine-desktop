@@ -7,107 +7,36 @@
       </v-chip>
     </h2>
 
-    <!-- Stat cards -->
-    <v-row class="mb-6">
-      <v-col cols="12" sm="4">
-        <v-card color="primary" variant="elevated" elevation="3">
-          <v-card-text class="text-center pa-6">
-            <v-icon size="40" color="white" class="mb-2"
-              >mdi-package-variant-closed</v-icon
-            >
-            <div class="text-h4 font-weight-bold text-white">
-              <v-skeleton-loader v-if="loading" type="text" color="primary" />
-              <span v-else>{{ summary?.total_products ?? '—' }}</span>
+    <!-- Stat tiles: quiet surfaces; colour only where it carries meaning (brand, low stock). -->
+    <v-row class="mb-6" dense>
+      <v-col v-for="kpi in kpis" :key="kpi.key" cols="12" sm="6" md="4">
+        <v-card
+          class="sm-kpi pa-4 d-flex align-center ga-4"
+          :style="{ '--sm-kpi-color': `var(--v-theme-${kpi.color})` }"
+          :link="Boolean(kpi.open)"
+          @click="kpi.open && kpi.open()"
+        >
+          <v-icon :color="kpi.color" size="28">{{ kpi.icon }}</v-icon>
+          <div class="flex-grow-1">
+            <div class="text-h5 font-weight-bold sm-number">
+              <v-skeleton-loader v-if="loading" type="text" />
+              <span v-else>{{ kpi.value }}</span>
             </div>
-            <div class="text-body-2 text-white mt-1">
-              {{ i18n.t('dashboard.totalProducts') }}
-            </div>
-          </v-card-text>
-        </v-card>
-      </v-col>
-      <v-col cols="12" sm="4">
-        <v-card color="green-darken-1" variant="elevated" elevation="3">
-          <v-card-text class="text-center pa-6">
-            <v-icon size="40" color="white" class="mb-2">mdi-currency-usd</v-icon>
-            <div class="text-h4 font-weight-bold text-white">
-              <v-skeleton-loader v-if="loading" type="text" color="green-darken-1" />
-              <span v-else>${{ formatCurrency(summary?.total_value) }}</span>
-            </div>
-            <div class="text-body-2 text-white mt-1">
-              {{ i18n.t('dashboard.totalValue') }}
-            </div>
-          </v-card-text>
-        </v-card>
-      </v-col>
-      <v-col cols="12" sm="4">
-        <v-card color="warning" variant="elevated" elevation="3" link style="cursor: pointer;" @click="showLowStockDialog = true">
-          <v-card-text class="text-center pa-6">
-            <v-icon size="40" color="white" class="mb-2"
-              >mdi-alert-circle</v-icon
-            >
-            <div class="text-h4 font-weight-bold text-white">
-              <v-skeleton-loader v-if="loading" type="text" color="warning" />
-              <span v-else>{{ summary?.low_stock_count ?? '—' }}</span>
-            </div>
-            <div class="text-body-2 text-white mt-1">
-              {{ i18n.t('dashboard.lowStock') }}
-            </div>
-          </v-card-text>
-        </v-card>
-      </v-col>
-      <v-col cols="12" sm="4">
-        <v-card color="success" variant="elevated" elevation="3">
-          <v-card-text class="text-center pa-6">
-            <v-icon size="40" color="white" class="mb-2">mdi-transfer</v-icon>
-            <div class="text-h4 font-weight-bold text-white">
-              <v-skeleton-loader v-if="loading" type="text" color="success" />
-              <span v-else>{{ summary?.movements_today ?? '—' }}</span>
-            </div>
-            <div class="text-body-2 text-white mt-1">
-              {{ i18n.t('dashboard.movementsToday') }}
-            </div>
-          </v-card-text>
-        </v-card>
-      </v-col>
-      <v-col cols="12" sm="4">
-        <v-card color="teal" variant="elevated" elevation="3">
-          <v-card-text class="text-center pa-6">
-            <v-icon size="40" color="white" class="mb-2">mdi-plus-box</v-icon>
-            <div class="text-h4 font-weight-bold text-white">
-              <v-skeleton-loader v-if="loading" type="text" color="teal" />
-              <span v-else>{{ totalEntries }}</span>
-            </div>
-            <div class="text-body-2 text-white mt-1">
-              {{ i18n.t('dashboard.totalEntries') }}
-            </div>
-          </v-card-text>
-        </v-card>
-      </v-col>
-      <v-col cols="12" sm="4">
-        <v-card color="deep-orange" variant="elevated" elevation="3">
-          <v-card-text class="text-center pa-6">
-            <v-icon size="40" color="white" class="mb-2">mdi-minus-box</v-icon>
-            <div class="text-h4 font-weight-bold text-white">
-              <v-skeleton-loader v-if="loading" type="text" color="deep-orange" />
-              <span v-else>{{ totalWithdrawals }}</span>
-            </div>
-            <div class="text-body-2 text-white mt-1">
-              {{ i18n.t('dashboard.totalWithdrawals') }}
-            </div>
-          </v-card-text>
+            <div class="text-body-2 text-medium-emphasis">{{ i18n.t(`dashboard.${kpi.key}`) }}</div>
+          </div>
         </v-card>
       </v-col>
     </v-row>
 
     <!-- Category Stock Levels Chart -->
-    <v-card class="mb-6" elevation="2">
+    <v-card class="mb-6">
       <v-card-title class="pa-4 text-h6">
         {{ i18n.t('dashboard.categoryStock') }}
       </v-card-title>
       <v-divider />
-      <v-card-text class="pa-4" style="height: 350px;">
+      <v-card-text class="pa-4 sm-chart">
         <v-skeleton-loader v-if="loading" type="card" height="100%" />
-        <Bar v-else-if="chartData.labels.length" :data="chartData" :options="chartOptions" />
+        <Bar v-else-if="chartData.labels.length" :data="themedChart" :options="chartOptions" />
         <div v-else class="text-center py-8 text-grey">
           {{ i18n.t('dashboard.noData') }}
         </div>
@@ -115,7 +44,7 @@
     </v-card>
 
     <!-- Recent operations history table -->
-    <v-card class="mb-6" elevation="2">
+    <v-card class="mb-6">
       <v-card-title class="pa-4 text-h6">{{
         i18n.t('dashboard.recentOperations')
       }}</v-card-title>
@@ -138,7 +67,7 @@
     </v-card>
 
     <!-- Top products table -->
-    <v-card elevation="2">
+    <v-card>
       <v-card-title class="pa-4 text-h6">{{
         i18n.t('dashboard.topProducts')
       }}</v-card-title>
@@ -186,6 +115,7 @@
   import { useAuthStore } from '../../store/auth';
   import { getAll } from '../../api/indexeddb';
   import { Bar } from 'vue-chartjs';
+  import { useTheme } from 'vuetify';
   import {
     Chart as ChartJS,
     Title,
@@ -199,6 +129,11 @@
   ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale);
 
   const i18n = useI18nStore();
+  // Chart bars and axis labels follow the active scheme, so the chart stays readable in all eight.
+  const theme = useTheme();
+  const ink = () => theme.current.value.colors['on-surface'];
+  // Shown when a figure could not be loaded.
+  const NONE = '-';
   const auth = useAuthStore();
   const { isOnline } = useConnectivity();
   const loading = ref(false);
@@ -208,6 +143,26 @@
   const historyItems = ref([]);
   const topProducts = ref([]);
   const allHistoryList = ref([]);
+
+  const kpis = computed(() => [
+    { key: 'totalProducts', icon: 'mdi-package-variant-closed', color: 'primary', value: summary.value?.total_products ?? NONE },
+    { key: 'totalValue', icon: 'mdi-currency-usd', color: 'secondary', value: `$${formatCurrency(summary.value?.total_value)}` },
+    {
+      key: 'lowStock',
+      icon: 'mdi-alert-circle',
+      color: summary.value?.low_stock_count ? 'warning' : 'secondary',
+      value: summary.value?.low_stock_count ?? NONE,
+      open: () => { showLowStockDialog.value = true; },
+    },
+    { key: 'movementsToday', icon: 'mdi-transfer', color: 'secondary', value: summary.value?.movements_today ?? NONE },
+    { key: 'totalEntries', icon: 'mdi-plus-box', color: 'secondary', value: totalEntries.value },
+    { key: 'totalWithdrawals', icon: 'mdi-minus-box', color: 'secondary', value: totalWithdrawals.value },
+  ]);
+
+  const themedChart = computed(() => ({
+    ...chartData.value,
+    datasets: chartData.value.datasets.map(dataset => ({ ...dataset, backgroundColor: theme.current.value.colors.primary })),
+  }));
 
   const totalEntries = computed(() => {
     return allHistoryList.value.reduce((sum, item) => {
@@ -274,7 +229,8 @@
       y: {
         beginAtZero: true,
         ticks: {
-          stepSize: 1,
+          precision: 0, // whole units only; Chart.js picks a readable step
+          color: ink(),
         },
       },
     },
@@ -329,7 +285,7 @@
         datasets: [
           {
             label: i18n.t('tables.products.columns.quantity'),
-            backgroundColor: '#d32f2f',
+            backgroundColor: '', // set from the theme in themedChart
             data,
           },
         ],
@@ -429,7 +385,7 @@
     const before = item.quantity_before;
     const after = item.quantity_after;
     if (before === undefined || before === null || after === undefined || after === null) {
-      return '—';
+      return NONE;
     }
     const diff = Number(after) - Number(before);
     const sign = diff > 0 ? '+' : '';

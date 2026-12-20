@@ -23,7 +23,7 @@
       <v-card-actions class="pa-4 pt-0">
         <v-spacer></v-spacer>
         <v-btn variant="text" @click="$emit('update:modelValue', false)">{{ i18n.t('actions.cancel') }}</v-btn>
-        <v-btn color="primary" variant="elevated" @click="confirmExport" :loading="exporting">{{ i18n.t('importExport.exportBtn') }}</v-btn>
+        <v-btn color="primary" @click="confirmExport" :loading="exporting">{{ i18n.t('importExport.exportBtn') }}</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>

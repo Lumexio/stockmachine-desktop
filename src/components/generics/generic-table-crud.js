@@ -201,6 +201,8 @@ export default {
       },
     };
 
+    // Numeric fields (quantities, prices) align right so digits line up for scanning.
+    const numericKeys = computed(() => new Set(props.formFields.filter((field) => field.type === 'number').map((field) => field.key)));
     const filteredItems = computed(() => {
       if (!search.value) return items.value;
       return items.value.filter((item) => {
@@ -243,7 +245,6 @@ export default {
                 class: 'ml-2 mr-2 font-weight-bold px-6',
                 onClick: () => openModal('create'),
                 color: 'primary',
-                variant: 'elevated',
                 elevation: '2',
                 disabled: itemsLimitReached.value,
                 title: itemsLimitReached.value ? 'Plan limit reached' : ''
@@ -259,15 +260,15 @@ export default {
           ? h(VSkeletonLoader, { type: 'table', class: 'ma-2' })
           : h(
               VTable,
-              { 'fixed-header': true },
+              { 'fixed-header': true, class: 'sm-table' },
               {
                 default: () => [
                   h('thead', [
                     h('tr', [
                       ...translatedColumns.value.map((column) =>
-                        h('th', { key: column.id }, column.title),
+                        h('th', { key: column.id, class: numericKeys.value.has(column.key) ? 'text-right' : undefined }, column.title),
                       ),
-                      h('th', i18n.t('common.actions')),
+                      h('th', { class: 'text-right' }, i18n.t('common.actions')),
                     ]),
                   ]),
                   h(
@@ -276,56 +277,37 @@ export default {
                       h('tr', { key: data.id }, [
                         ...props.columns.map((column) => {
                           const val = data[column.key];
-                          if (column.key === 'quantity' && Number(val) < 10) {
-                            return h('td', { key: column.id }, [
+                          const align = numericKeys.value.has(column.key) ? 'text-right' : undefined;
+                          if (column.key === 'quantity' && Number(val) < Number(data.min_stock ?? 10)) {
+                            return h('td', { key: column.id, class: align }, [
                               h('span', {}, String(val)),
                               h(VIcon, { color: 'warning', class: 'ml-2' }, () => 'mdi-alert'),
                             ]);
                           }
-                          return h('td', { key: column.id }, val);
+                          return h('td', { key: column.id, class: align }, val);
                         }),
-                        h('td', [
-                          h(
-                            VBtn,
-                            {
-                              onClick: () => openModal('edit', data),
-                              density: 'comfortable',
-                              color: 'primary',
-                              variant: 'elevated', // Change to elevated
-                              class: 'mx-1', // Add spacing
-                              elevation: '2', // Add elevation
-                            },
-                            () => h(VIcon, () => 'mdi-pencil'),
-                          ),
-                          h(
-                            VBtn,
-                            {
-                              onClick: () => openModal('delete', data),
-                              density: 'comfortable',
-                              color: 'error',
-                              variant: 'elevated', // Change to elevated
-                              class: 'mx-1', // Add spacing
-                              elevation: '2', // Add elevation
-                            },
-                            () => h(VIcon, () => 'mdi-delete'),
-                          ),
-                          ...(props.extraRowActions || []).map((action) =>
-                            h(
-                              VBtn,
-                              {
+                        h('td', { class: 'text-right' }, [
+                          h('div', { class: 'd-inline-flex flex-nowrap ga-1' }, [
+                            ...(props.extraRowActions || []).map((action) =>
+                              h(VBtn, {
                                 key: action.event,
-                                onClick: () =>
-                                  eventBus.emit(action.event, data),
-                                density: 'comfortable',
-                                color: action.color || 'secondary',
-                                variant: 'elevated',
-                                class: 'mx-1',
-                                elevation: '2',
-                                title: action.label,
-                              },
-                              () => h(VIcon, () => action.icon),
+                                onClick: () => eventBus.emit(action.event, data),
+                                icon: true, size: 'small', variant: 'text',
+                                color: action.color || undefined,
+                                title: action.label, 'aria-label': action.label,
+                              }, () => h(VIcon, () => action.icon)),
                             ),
-                          ),
+                            h(VBtn, {
+                              onClick: () => openModal('edit', data),
+                              icon: true, size: 'small', variant: 'text',
+                              title: i18n.t('actions.edit'), 'aria-label': i18n.t('actions.edit'),
+                            }, () => h(VIcon, () => 'mdi-pencil')),
+                            h(VBtn, {
+                              onClick: () => openModal('delete', data),
+                              icon: true, size: 'small', variant: 'text', color: 'error',
+                              title: i18n.t('actions.delete'), 'aria-label': i18n.t('actions.delete'),
+                            }, () => h(VIcon, () => 'mdi-delete')),
+                          ]),
                         ]),
                       ]),
                     ),
