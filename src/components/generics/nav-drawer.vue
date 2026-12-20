@@ -1,7 +1,7 @@
 <template>
-  <v-app-bar app>
+  <v-app-bar app color="surface" border="b">
     <v-app-bar-nav-icon @click.stop="drawer = !drawer"></v-app-bar-nav-icon>
-    <v-toolbar-title>
+    <v-toolbar-title class="font-weight-bold sm-brand">
       {{ i18n.t('app.title') }}
     </v-toolbar-title>
     <v-spacer></v-spacer>
@@ -23,7 +23,7 @@
           {{ i18n.t('actions.data') }}
         </v-btn>
       </template>
-      <v-list elevation="8" rounded="xl" class="pa-2 mt-1" min-width="200">
+      <v-list class="pa-2 mt-1" min-width="200">
         <v-list-item prepend-icon="mdi-import" @click="triggerImportWizard" :title="i18n.t('actions.import')" />
         <v-list-item prepend-icon="mdi-export" @click="triggerExportWizard" :title="i18n.t('importExport.export')" />
       </v-list>
@@ -31,18 +31,18 @@
     <!-- Location Switcher (Admin/Owner only) -->
     <v-menu v-if="auth.isAuthenticated && (auth.user?.role === 'owner' || auth.user?.role === 'admin')" offset-y transition="scale-transition">
       <template v-slot:activator="{ props }">
-        <v-btn v-bind="props" variant="tonal" class="mr-2 text-none rounded-pill px-4" prepend-icon="mdi-map-marker">
+        <v-btn v-bind="props" variant="tonal" class="mr-2 text-none px-4" prepend-icon="mdi-map-marker">
           {{ auth.currentLocationId === 0 ? 'Global' : (auth.locations?.find(l => l.id === auth.currentLocationId)?.name || 'Select Location') }}
           <v-icon end size="small">mdi-chevron-down</v-icon>
         </v-btn>
       </template>
-      <v-list elevation="8" rounded="xl" class="pa-2 mt-1" min-width="200">
-        <v-list-item @click="switchLocation(0)" :active="auth.currentLocationId === 0" color="primary" rounded="lg" class="mb-1"><template v-slot:prepend v-if="auth.currentLocationId === 0"><v-icon color="primary" size="small" class="mr-2">mdi-earth</v-icon></template><template v-slot:prepend v-else><div style="width: 28px;"></div></template><v-list-item-title :class="{'font-weight-bold': auth.currentLocationId === 0}">Global</v-list-item-title></v-list-item><v-divider class="my-2"></v-divider><v-list-item v-for="loc in auth.locations"
+      <v-list class="pa-2 mt-1" min-width="200">
+        <v-list-item @click="switchLocation(0)" :active="auth.currentLocationId === 0" color="primary" class="mb-1"><template v-slot:prepend v-if="auth.currentLocationId === 0"><v-icon color="primary" size="small" class="mr-2">mdi-earth</v-icon></template><template v-slot:prepend v-else><div style="width: 28px;"></div></template><v-list-item-title :class="{'font-weight-bold': auth.currentLocationId === 0}">Global</v-list-item-title></v-list-item><v-divider class="my-2"></v-divider><v-list-item v-for="loc in auth.locations"
           :key="loc.id"
           @click="switchLocation(loc.id)"
           :active="loc.id === auth.currentLocationId"
           color="primary"
-          rounded="lg"
+         
           class="mb-1"
         >
           <template v-slot:prepend v-if="loc.id === auth.currentLocationId">
@@ -54,7 +54,7 @@
           <v-list-item-title :class="{'font-weight-bold': loc.id === auth.currentLocationId}">{{ loc.name }}</v-list-item-title>
         </v-list-item>
         <v-divider class="my-2"></v-divider>
-        <v-list-item @click="createLocationModal = true" rounded="lg" color="primary" class="hover-primary-lighten">
+        <v-list-item @click="createLocationModal = true" color="primary" class="hover-primary-lighten">
           <v-list-item-title class="text-primary font-weight-bold">
             <v-icon start>mdi-plus-circle</v-icon> Create New Location
           </v-list-item-title>
@@ -98,7 +98,7 @@
       <div v-if="auth.isAuthenticated" class="ma-2 d-flex align-center justify-space-between">
         <v-list-item
           to="/profile"
-          rounded="xl"
+         
           prepend-icon="mdi-account-circle"
           :title="auth.user?.name ?? ''"
           class="pa-2 flex-grow-1"
@@ -143,7 +143,7 @@
       <v-card-actions>
         <v-spacer></v-spacer>
         <v-btn variant="text" @click="createLocationModal = false">Cancel</v-btn>
-        <v-btn color="primary" variant="elevated" :loading="creatingLocation" @click="handleCreateLocation">Create</v-btn>
+        <v-btn color="primary" :loading="creatingLocation" @click="handleCreateLocation">Create</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>

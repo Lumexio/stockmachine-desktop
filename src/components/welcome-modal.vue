@@ -1,6 +1,6 @@
 <template>
   <v-dialog :model-value="show" max-width="480" persistent>
-    <v-card rounded="lg">
+    <v-card>
       <!-- Header -->
       <v-card-text class="pa-8 text-center">
         <v-icon size="64" color="primary" class="mb-4"
@@ -21,8 +21,6 @@
         <!-- Login -->
         <v-btn
           color="primary"
-          variant="elevated"
-          elevation="2"
           size="large"
           block
           prepend-icon="mdi-login"

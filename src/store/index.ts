@@ -30,7 +30,8 @@ export const useStore = defineStore({
   persist: true,
   id: 'storeIndex',
   state: (): MainStoreState => ({
-    isDarkMode: 'default-light',
+    // New users open on dark, easier on the eyes over long sessions; a saved choice persists.
+    isDarkMode: 'default-dark',
     hasSeenWelcome: false,
   }),
   actions: {

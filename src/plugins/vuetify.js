@@ -20,28 +20,23 @@ export default createVuetify({
     },
   },
   theme: {
-    defaultTheme: 'default-light',
+    defaultTheme: 'default-dark',
     themes: theme.themes,
   },
+  // Quiet CPM shapes for a tool used all day, the same as the web app.
   defaults: {
-    VCard: {
-      elevation: 0,
-      border: true,
-      rounded: 'xl',
-    },
-    VBtn: {
-      variant: 'flat',
-      rounded: 'pill',
-    },
-    VTextField: {
-      variant: 'solo-filled',
-      flat: true,
-      rounded: 'pill',
-    },
-    VSelect: {
-      variant: 'solo-filled',
-      flat: true,
-      rounded: 'pill',
-    },
+    VCard: { elevation: 0, border: true, rounded: 0 },
+    VBtn: { variant: 'flat', rounded: 0 },
+    VTextField: { variant: 'outlined', rounded: 0, density: 'comfortable' },
+    VTextarea: { variant: 'outlined', rounded: 0 },
+    VSelect: { variant: 'outlined', rounded: 0, density: 'comfortable' },
+    VAutocomplete: { variant: 'outlined', rounded: 0, density: 'comfortable' },
+    VTable: { density: 'compact' },
+    VDataTable: { density: 'compact' },
+    VAlert: { rounded: 0 },
+    VChip: { label: true },
+    VListItem: { rounded: 0 },
+    VAppBar: { elevation: 0 },
+    VToolbar: { elevation: 0 },
   },
 })

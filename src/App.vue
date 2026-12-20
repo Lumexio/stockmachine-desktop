@@ -1,11 +1,10 @@
 <template>
-  <v-theme-provider :theme="store.hasDarkMode">
     <v-responsive>
       <v-app>
         <nav-drawer :items="list" />
         <v-main>
           <v-dialog v-model="showOnboardingConfig" persistent max-width="600">
-            <v-card class="pa-4 rounded-xl">
+            <v-card class="pa-4">
               <v-card-title class="text-h5 font-weight-bold mb-2">
                 <v-icon start color="primary" class="mr-2">mdi-cloud-sync</v-icon>
                 Data Sync Configuration
@@ -36,8 +35,6 @@
                   </v-col>
                   <v-col cols="12" sm="6">
                     <v-card
-                      variant="elevated"
-                      elevation="4"
                       class="h-100 cursor-pointer d-flex flex-column"
                       style="border: 2px solid rgb(var(--v-theme-primary))"
                       @click="selectStorage('gdrive')"
@@ -104,7 +101,6 @@
         />
       </v-app>
     </v-responsive>
-  </v-theme-provider>
 </template>
 
 <script setup>
@@ -113,6 +109,7 @@
   import VerifyEmailBanner from './components/auth/VerifyEmailBanner.vue';
   import WelcomeModal from './components/welcome-modal.vue';
   import useStore from './store';
+  import { useTheme } from 'vuetify';
   import { eventBus } from './utils/eventBus';
   import { useI18nStore } from './store/i18n';
   import { useAuthStore } from './store/auth';
@@ -122,6 +119,9 @@
   import { useRouter } from 'vue-router';
 
   const store = useStore();
+  // The whole app follows the chosen scheme, dialogs and menus included (they render outside any wrapper).
+  const theme = useTheme();
+  watch(() => store.hasDarkMode, (scheme) => { theme.global.name.value = scheme; }, { immediate: true });
   const i18n = useI18nStore();
   const auth = useAuthStore();
   const router = useRouter();

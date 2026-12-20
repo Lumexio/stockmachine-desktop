@@ -1,0 +1,130 @@
+/*
+ * Comet Pocket Machinery patterns, kept quiet for long working sessions: IBM Plex, square corners (Vuetify defaults
+ * in plugins/vuetify.ts), 1px outlines, a hard offset shadow only on main buttons and dialogs, and tables whose
+ * numbers line up. Colours stay in the eight Vuetify themes.
+ */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+
+/* ds-allow-hardcode:start -- the brand fonts and the ink of the hard shadow are the design itself. */
+:root {
+  --sm-font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --sm-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --sm-shadow-ink: #000000;
+  --sm-press: 3px;
+  --sm-shadow-button: var(--sm-press) var(--sm-press) 0 var(--sm-shadow-ink);
+  --sm-shadow-dialog: 6px 6px 0 var(--sm-shadow-ink);
+  --sm-shadow-none: 0 0 0 var(--sm-shadow-ink);
+  --sm-line: 1px;
+  --sm-focus: 2px;
+  --sm-header-size: 0.75rem;
+  --sm-motion: 80ms;
+  --sm-accent: 4px;
+  --sm-chart-height: 350px;
+  --sm-table-offset: 260px;
+  --sm-name-column: 11rem;
+}
+/* ds-allow-hardcode:end */
+
+/* Vuetify's type classes name Roboto with !important, so they are overridden one by one (icons keep their font). */
+.v-application,
+.v-overlay-container,
+.v-application .text-subtitle-1,
+.v-application .text-subtitle-2,
+.v-application .text-body-1,
+.v-application .text-body-2,
+.v-application .text-caption,
+.v-application .text-overline,
+.v-overlay-container .text-body-1,
+.v-overlay-container .text-body-2 {
+  font-family: var(--sm-font-sans) !important;
+}
+
+.v-application .text-h1,
+.v-application .text-h2,
+.v-application .text-h3,
+.v-application .text-h4,
+.v-application .text-h5,
+.v-application .text-h6,
+.v-application .text-button,
+.v-btn,
+.v-card-title,
+.v-toolbar-title {
+  font-family: var(--sm-font-mono) !important;
+  letter-spacing: -0.01em !important;
+}
+
+.v-btn {
+  text-transform: none;
+}
+
+/* Tables: digits of equal width so stock and prices line up; headers stay readable and quiet. */
+.v-table {
+  font-variant-numeric: tabular-nums;
+}
+.v-table > .v-table__wrapper > table > thead > tr > th {
+  font-family: var(--sm-font-mono);
+  font-size: var(--sm-header-size);
+  font-weight: 600 !important;
+  color: rgb(var(--v-theme-on-surface));
+}
+
+/* Only the main action of a screen and dialogs carry the hard shadow; everything else stays flat. */
+.v-btn.bg-primary:not(.v-btn--variant-text):not(.v-btn--variant-plain):not(.v-btn--icon) {
+  border: var(--sm-line) solid rgba(var(--v-theme-on-surface), 0.55);
+  box-shadow: var(--sm-shadow-button) !important;
+  transition: transform var(--sm-motion) ease-out, box-shadow var(--sm-motion) ease-out;
+}
+.v-btn.bg-primary:not(.v-btn--variant-text):not(.v-btn--variant-plain):not(.v-btn--icon):active:not(.v-btn--disabled) {
+  transform: translate(var(--sm-press), var(--sm-press));
+  box-shadow: var(--sm-shadow-none) !important;
+}
+.v-overlay__content > .v-card,
+.v-overlay__content > form > .v-card,
+.v-menu > .v-overlay__content > .v-list {
+  border: var(--sm-line) solid rgba(var(--v-theme-on-surface), 0.4) !important;
+  box-shadow: var(--sm-shadow-dialog) !important;
+}
+
+/* The product name carries the one brand mark: a square in the scheme's main colour. */
+.sm-brand .v-toolbar-title__placeholder::before {
+  content: '';
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.5em;
+  background: rgb(var(--v-theme-primary));
+}
+
+/* Dashboard figures: a coloured edge says what the tile is about; the number uses equal-width digits. */
+.sm-kpi {
+  border-left: var(--sm-accent) solid rgb(var(--sm-kpi-color)) !important;
+}
+.sm-number {
+  font-family: var(--sm-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.sm-table > .v-table__wrapper {
+  /* Long lists scroll inside the table, so its header (fixed-header) stays in view while working through rows. */
+  max-height: calc(100dvh - var(--sm-table-offset));
+}
+.sm-table > .v-table__wrapper > table > tbody > tr > td:first-child {
+  /* The name column keeps a readable width; narrow screens scroll the table sideways instead. */
+  min-width: var(--sm-name-column);
+}
+.sm-chart {
+  height: var(--sm-chart-height);
+}
+
+/* Keyboard users always see where they are. */
+.v-btn:focus-visible,
+.v-list-item:focus-visible,
+.v-tab:focus-visible {
+  outline: var(--sm-focus) solid rgb(var(--v-theme-primary));
+  outline-offset: var(--sm-focus);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-btn {
+    transition: none !important;
+  }
+}

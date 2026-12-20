@@ -6,7 +6,7 @@
         <div class="d-flex align-center ga-3">
           <v-avatar color="primary" size="40">
             <v-img v-if="profileForm.photo_url" :src="profileForm.photo_url" alt="Avatar" />
-            <span v-else class="text-white font-weight-bold">{{ userInitials }}</span>
+            <span v-else class="font-weight-bold">{{ userInitials }}</span>
           </v-avatar>
           <div>
             <div class="d-flex align-center ga-2">
@@ -79,7 +79,7 @@
         >
           {{ i18n.t('billing.manage') }}
         </v-btn>
-        <v-chip :color="currentPlan === 'max' ? 'success' : currentPlan === 'pro' ? 'info' : 'warning'" variant="elevated" size="small" class="font-weight-bold tracking-tight px-4">
+        <v-chip :color="currentPlan === 'max' ? 'success' : currentPlan === 'pro' ? 'info' : 'warning'" size="small" class="font-weight-bold tracking-tight px-4">
           {{ currentPlan.toUpperCase() }} PLAN
         </v-chip>
       </v-card-title>
@@ -87,7 +87,7 @@
       <v-card-text class="pa-6">
         <v-row class="mb-2" align="stretch">
           <v-col cols="12" md="5">
-            <v-card variant="outlined" class="pa-5 h-100 tier-card d-flex flex-column rounded-xl">
+            <v-card variant="outlined" class="pa-5 h-100 tier-card d-flex flex-column">
               <div class="d-flex justify-space-between align-center mb-4">
                 <div class="text-h6 font-weight-bold">Current Limits</div>
                 <v-icon color="primary" size="large">mdi-tune-vertical</v-icon>
@@ -117,7 +117,7 @@
                   variant="outlined"
                   size="small"
                   block
-                  class="rounded-lg"
+                  class=""
                   @click="switchAccountType('team')"
                 >
                   Switch to Organization Account
@@ -127,8 +127,8 @@
           </v-col>
 
           <v-col cols="12" md="7">
-            <v-card class="pa-1 h-100  rounded-xl elevation-4 d-flex">
-              <div class="pa-4 flex-fill w-75 rounded-lg d-flex flex-column">
+            <v-card class="pa-1 h-100  elevation-4 d-flex">
+              <div class="pa-4 flex-fill w-75 d-flex flex-column">
                 <div class="d-flex align-start mb-2">
                   <div>
                     <div class="text-h5 font-weight-black tracking-tight bg-clip-text text-primary">Upgrade Plan</div>
@@ -136,7 +136,7 @@
                       Unlock higher limits and advanced analytics features instantly.
                     </div>
                   </div>
-                  <v-icon color="primary" size="x-large" class="glow-icon">mdi-rocket-launch</v-icon>
+                  <v-icon color="primary" size="x-large">mdi-rocket-launch</v-icon>
                 </div>
 
                 <div class="d-flex flex-column ga-3 flex-grow-1 justify-center">
@@ -145,7 +145,7 @@
                       color="info"
                       size="large"
                       variant="tonal"
-                      class="rounded-lg font-weight-bold w-100"
+                      class=" font-weight-bold w-100"
                       @click="triggerStripeCheckout('pro', 'individual')"
                     >
                       Upgrade to Pro Solo <span class="ml-1 opacity-70">($4/mo)</span>
@@ -154,7 +154,7 @@
                       color="info"
                       size="large"
                       variant="tonal"
-                      class="rounded-lg font-weight-bold w-100"
+                      class=" font-weight-bold w-100"
                       @click="triggerStripeCheckout('pro', 'team')"
                     >
                       Upgrade to Pro Team <span class="ml-1 opacity-70">($7/mo)</span>
@@ -163,18 +163,18 @@
 
                   <div v-if="currentPlan !== 'max'" class="d-flex flex-column ga-2 mt-2">
                     <v-btn
-                      color="success"
+                      color="primary"
                       size="large"
-                      class="rounded-lg font-weight-bold text-white premium-btn shadow-success w-100"
+                      class="font-weight-bold w-100"
                       @click="triggerStripeCheckout('max', 'individual')"
                     >
                       Upgrade to Max Solo <span class="ml-1 opacity-90">($11.99/mo)</span>
                       <v-icon right size="small" class="ml-2">mdi-star-four-points</v-icon>
                     </v-btn>
                     <v-btn
-                      color="success"
+                      color="primary"
                       size="large"
-                      class="rounded-lg font-weight-bold text-white premium-btn shadow-success w-100"
+                      class="font-weight-bold w-100"
                       @click="triggerStripeCheckout('max', 'team')"
                     >
                       Upgrade to Max Team <span class="ml-1 opacity-90">($19.99/mo)</span>
@@ -275,7 +275,7 @@
     <!-- Invite Member Modal -->
     <v-dialog v-model="inviteModalOpen" max-width="500">
       <v-card>
-        <v-card-title class="text-h6 pa-4 bg-primary text-white d-flex justify-space-between align-center">
+        <v-card-title class="text-h6 pa-4 d-flex justify-space-between align-center">
           Invite a Team Member
           <v-btn icon="mdi-close" variant="text" size="small" @click="inviteModalOpen = false"></v-btn>
         </v-card-title>
@@ -643,55 +643,9 @@ async function logout(): Promise<void> {
   letter-spacing: -0.025em !important;
 }
 
+/* Plans sit side by side as quiet outlined panels; the main buttons carry the emphasis. */
 .tier-card {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  border: 1px solid rgba(var(--v-theme-on-surface), 0.1) !important;
-}
-
-.tier-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 30px -10px rgba(var(--v-theme-on-surface), 0.15) !important;
-}
-
-.premium-card-wrapper {
-  background: linear-gradient(135deg, rgb(var(--v-theme-primary)), rgb(var(--v-theme-success)));
-  background-size: 200% 200%;
-  animation: gradientAnimation 6s ease infinite;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.premium-card-wrapper:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 15px 35px -5px rgba(var(--v-theme-success), 0.4) !important;
-}
-
-.premium-card-inner {
-  background: rgba(var(--v-theme-surface), 0.95);
-  backdrop-filter: blur(10px);
-}
-
-.premium-btn {
-  background: linear-gradient(90deg, rgb(var(--v-theme-success)), rgb(var(--v-theme-info)));
-  background-size: 200% auto;
-  transition: 0.5s;
-}
-
-.premium-btn:hover {
-  background-position: right center;
-}
-
-.shadow-success {
-  box-shadow: 0 8px 20px -6px rgba(var(--v-theme-success), 0.6) !important;
-}
-
-.glow-icon {
-  filter: drop-shadow(0 0 8px rgba(var(--v-theme-primary), 0.5));
-}
-
-@keyframes gradientAnimation {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  border: 1px solid rgba(var(--v-theme-on-surface), 0.16) !important;
 }
 </style>
 

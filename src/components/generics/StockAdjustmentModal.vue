@@ -33,7 +33,6 @@
         <v-btn variant="text" @click="close">{{ i18n.t('actions.cancel') }}</v-btn>
         <v-btn
           :color="operation === 'entry' ? 'success' : 'warning'"
-          variant="elevated"
           :loading="loading"
           @click="submit"
         >
