@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
 import vuetify from '../src/plugins/vuetify';
 import { useI18nStore } from '../src/store/i18n';
+import { useAuthStore } from '../src/store/auth';
 import ChangePasswordCard from '../src/components/auth/ChangePasswordCard.vue';
 
 const apiFetch = vi.fn();
@@ -32,6 +33,15 @@ describe('ChangePasswordCard', () => {
       body: JSON.stringify({ currentPassword: 'old-password', newPassword: 'new-password' }),
     });
     expect(wrapper.text()).toContain(i18n.t('auth.changePassword.success'));
+  });
+
+  it('keeps this device signed in with the new tokens the server returns', async () => {
+    apiFetch.mockResolvedValueOnce({ data: { access_token: 'new-access', refresh_token: 'new-refresh' } });
+    await fillAndSubmit('old-password', 'new-password');
+
+    const auth = useAuthStore();
+    expect(auth.accessToken).toBe('new-access');
+    expect(auth.refreshToken).toBe('new-refresh');
   });
 
   it('rejects a short or mismatched new password before calling the API', async () => {

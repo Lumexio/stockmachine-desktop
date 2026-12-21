@@ -27,23 +27,23 @@ a narrow preload bridge, `openExternal` limited to http(s).
 
 | ID | Severity | Title | File | Fix risk | Status |
 | --- | --- | --- | --- | --- | --- |
-| F-001 | critical | Two syncs at once apply the same stock movement twice | `src/utils/sync-service.js:48`, `src/components/generics/StockAdjustmentModal.vue:116` | safe | open |
-| F-002 | critical | Items created or edited on desktop never reach the server | `src/utils/sync-service.js:61`, `:82`, `:100` | safe | open |
-| F-003 | high | Background refresh deletes items that are not synced yet | `src/api/generic-fetch-queries.js:21`, `src/App.vue:179` | safe | open |
-| F-004 | high | Upgrade buttons do nothing | `src/views/profile/ProfileView.vue:512`, `src/views/profile/CheckoutModal.vue:81` | safe | open |
-| F-005 | high | After logout the next user writes into the previous user's location | `src/store/auth.ts:177` | safe | open |
-| F-006 | high | Suppliers list is always empty | `src/components/generics/generic-table-crud.js:93` | safe | open |
-| F-007 | high | Downloaded snapshot cannot be restored | `src/components/generics/nav-drawer.vue:206` | safe | open |
-| F-008 | high | Import wizard posts fields the API rejects | `src/components/generics/ImportWizard.vue:165`, `:307` | safe | open |
-| F-009 | high | Saving the profile erases the photo | `src/views/profile/ProfileView.vue:414`, `:464` | safe | open |
-| F-010 | high | "JSON Snapshot" export downloads a broken file | `src/components/generics/ExportWizard.vue:53` | safe | open |
-| F-011 | medium | Queued stock movements replay against whichever location is current | `src/components/generics/StockAdjustmentModal.vue:105`, `src/api/custom-fetch.js:42` | safe | open |
-| F-012 | medium | A failed request after a token refresh logs the user out | `src/api/custom-fetch.js:93` | safe | open |
-| F-013 | medium | After paying, the app still shows the free plan | `src/views/profile/ProfileView.vue:401` | safe | open |
-| F-014 | medium | Joining an organisation leaves the user without locations | `src/store/auth.ts:185` | safe | open |
-| F-015 | medium | Password change reports success for an empty password; failures are silent | `src/views/profile/ProfileView.vue:479` | safe | open |
-| F-016 | medium | History times are shifted and mis-sorted | `src/views/dashboard/DashboardView.vue:132`, `:574` | safe | open |
-| F-017 | low | Backend error messages are replaced by "HTTP 400" | `src/api/custom-fetch.js:57` | safe | open |
+| F-001 | critical | Two syncs at once apply the same stock movement twice | `src/utils/sync-service.js:48`, `src/components/generics/StockAdjustmentModal.vue:116` | safe | fixed (code or test cites it) |
+| F-002 | critical | Items created or edited on desktop never reach the server | `src/utils/sync-service.js:61`, `:82`, `:100` | safe | fixed (code or test cites it) |
+| F-003 | high | Background refresh deletes items that are not synced yet | `src/api/generic-fetch-queries.js:21`, `src/App.vue:179` | safe | fixed (code or test cites it) |
+| F-004 | high | Upgrade buttons do nothing | `src/views/profile/ProfileView.vue:512`, `src/views/profile/CheckoutModal.vue:81` | safe | not re-verified |
+| F-005 | high | After logout the next user writes into the previous user's location | `src/store/auth.ts:177` | safe | fixed (code or test cites it) |
+| F-006 | high | Suppliers list is always empty | `src/components/generics/generic-table-crud.js:93` | safe | not re-verified |
+| F-007 | high | Downloaded snapshot cannot be restored | `src/components/generics/nav-drawer.vue:206` | safe | fixed (code or test cites it) |
+| F-008 | high | Import wizard posts fields the API rejects | `src/components/generics/ImportWizard.vue:165`, `:307` | safe | fixed (code or test cites it) |
+| F-009 | high | Saving the profile erases the photo | `src/views/profile/ProfileView.vue:414`, `:464` | safe | fixed (code or test cites it) |
+| F-010 | high | "JSON Snapshot" export downloads a broken file | `src/components/generics/ExportWizard.vue:53` | safe | fixed (code or test cites it) |
+| F-011 | medium | Queued stock movements replay against whichever location is current | `src/components/generics/StockAdjustmentModal.vue:105`, `src/api/custom-fetch.js:42` | safe | fixed (code or test cites it) |
+| F-012 | medium | A failed request after a token refresh logs the user out | `src/api/custom-fetch.js:93` | safe | fixed (code or test cites it) |
+| F-013 | medium | After paying, the app still shows the free plan | `src/views/profile/ProfileView.vue:401` | safe | not re-verified |
+| F-014 | medium | Joining an organisation leaves the user without locations | `src/store/auth.ts:185` | safe | fixed (code or test cites it) |
+| F-015 | medium | Password change reports success for an empty password; failures are silent | `src/views/profile/ProfileView.vue:479` | safe | not re-verified |
+| F-016 | medium | History times are shifted and mis-sorted | `src/views/dashboard/DashboardView.vue:132`, `:574` | safe | fixed (code or test cites it) |
+| F-017 | low | Backend error messages are replaced by "HTTP 400" | `src/api/custom-fetch.js:57` | safe | not re-verified |
 
 Counts: 2 critical, 8 high, 6 medium, 1 low. All 17 are `safe`.
 
@@ -312,3 +312,21 @@ Counts: 2 critical, 8 high, 6 medium, 1 low. All 17 are `safe`.
 - Free plan card says "5 Accounts"; the backend table says 1 (`src/views/profile/ProfileView.vue:122`).
 - The form's second Enter key press can submit a stock adjustment twice (covered by the fix for F-001).
 - Not checked: the auto-updater flow end to end, small window sizes, missing keys per locale.
+
+
+---
+
+# Re-audit 2026-12-20
+
+Branch `audit/2026-12-20`. Read-only. The status column above was re-checked;
+"cites it" means a fix or test in the code names the finding, not that it was
+re-exercised. No P0 was found in this client; the backend P0 fixes need no
+client change (an ended session already gets a 401 on refresh, which logs out).
+
+| ID | P | Title | Location | Status |
+| --- | --- | --- | --- | --- |
+| R-001 | P1 | Electron 32.0.1 is out of support and no longer gets Chromium security fixes | `package.json:82` | open |
+| R-002 | P1 | No `setWindowOpenHandler` or `will-navigate` guard: a link or injected script can load a remote page into the app window | `src/main.js:26` | open |
+| R-003 | P2 | CSP allows `unsafe-eval` and plain-HTTP `http://165.227.205.129:8080` | `src/main.js:49` | open |
+| R-004 | P2 | Tokens in `localStorage` (same as web) | `src/api/custom-fetch.js` | open |
+| R-005 | P2 | Installers are not code-signed; the updater opens the release page, so users install unsigned binaries by hand | `forge.config.*`, `src/utils/github-updater.js` | open |
