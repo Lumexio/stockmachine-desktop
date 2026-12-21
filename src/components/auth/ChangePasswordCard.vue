@@ -59,8 +59,10 @@
   import { ref } from 'vue';
   import { apiFetch } from '@/api/custom-fetch';
   import { useI18nStore } from '@/store/i18n';
+  import { useAuthStore } from '@/store/auth';
 
   const i18n = useI18nStore();
+  const auth = useAuthStore();
 
   const current = ref('');
   const next = ref('');
@@ -78,10 +80,15 @@
 
     saving.value = true;
     try {
-      await apiFetch('/auth/change-password', {
+      const res: { data?: { access_token?: string; refresh_token?: string } } = await apiFetch('/auth/change-password', {
         method: 'POST',
         body: JSON.stringify({ currentPassword: current.value, newPassword: next.value }),
       });
+      // The server signs out every other session and hands this one a new pair.
+      if (res?.data?.access_token && res.data.refresh_token) {
+        auth.accessToken = res.data.access_token;
+        auth.refreshToken = res.data.refresh_token;
+      }
       current.value = next.value = confirm.value = '';
       message.value = { type: 'success', text: i18n.t('auth.changePassword.success') };
     } catch (e) {
