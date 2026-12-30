@@ -48,7 +48,7 @@ export function useGenericFetchQueries(endpoint) {
   const createMutation = async (newData) => {
     const sanitizedData = JSON.parse(JSON.stringify(newData));
     if (endpoint === 'products') {
-      ['quantity', 'cost_price', 'selling_price', 'min_stock'].forEach(field => {
+      ['quantity', 'cost_price', 'selling_price', 'min_stock', 'lead_time_days'].forEach(field => {
         if (sanitizedData[field] !== undefined) {
           sanitizedData[field] = Number(sanitizedData[field]) || 0;
         }
@@ -84,7 +84,7 @@ export function useGenericFetchQueries(endpoint) {
   const updateMutation = async (updatedData) => {
     const sanitizedData = JSON.parse(JSON.stringify(updatedData));
     if (endpoint === 'products') {
-      ['quantity', 'cost_price', 'selling_price', 'min_stock'].forEach(field => {
+      ['quantity', 'cost_price', 'selling_price', 'min_stock', 'lead_time_days'].forEach(field => {
         if (sanitizedData[field] !== undefined) {
           sanitizedData[field] = Number(sanitizedData[field]) || 0;
         }
