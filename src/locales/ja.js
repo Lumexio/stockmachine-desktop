@@ -163,6 +163,7 @@ export default {
         "cost_price": "原価",
         "selling_price": "販売価格",
         "min_stock": "最小在庫",
+        "lead_time_days": "リードタイム（日）",
         "status": "ステータス",
         "barcode": "バーコード"
       },
@@ -441,5 +442,16 @@ export default {
     "inStock": "在庫 {count} · バーコード {code}",
     "createHint": "このバーコードで商品を作成しますか？",
     "create": "商品を作成"
+  },
+  "reorder": {
+    "title": "発注点の提案",
+    "body": "過去 30 日間の使用量から最小在庫を提案します。リードタイム分の在庫に、入荷を待つ間に約 95% の確率で欠品しない安全在庫を加えた数です。",
+    "dailyUse": "1 日の使用量",
+    "leadTime": "リードタイム（日）",
+    "current": "現在の最小在庫",
+    "suggested": "提案",
+    "apply": "適用",
+    "empty": "提案はありません。最近の出庫が必要か、すでに一致しています。",
+    "loadFailed": "提案を読み込めませんでした。"
   }
 };

@@ -169,6 +169,7 @@ export default {
         "cost_price": "Precio de Costo",
         "selling_price": "Precio de Venta",
         "min_stock": "Límite de Stock Mínimo",
+        "lead_time_days": "Tiempo de reposición (días)",
         "status": "Estado",
         "barcode": "Código de Barras"
       },
@@ -448,5 +449,16 @@ export default {
     "inStock": "{count} en stock · código {code}",
     "createHint": "¿Crear un producto con este código?",
     "create": "Crear producto"
+  },
+  "reorder": {
+    "title": "Sugerencias de reorden",
+    "body": "Mínimos sugeridos según el uso de los últimos 30 días: lo necesario para cubrir el tiempo de reposición, más un margen de seguridad para tener alrededor de un 95 % de probabilidad de no quedarte sin stock mientras llega.",
+    "dailyUse": "Uso diario",
+    "leadTime": "Reposición (días)",
+    "current": "Mínimo actual",
+    "suggested": "Sugerido",
+    "apply": "Aplicar",
+    "empty": "Sin sugerencias: los productos necesitan salidas recientes, o ya coinciden.",
+    "loadFailed": "No se pudieron cargar las sugerencias."
   }
 };
