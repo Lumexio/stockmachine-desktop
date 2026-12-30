@@ -163,6 +163,7 @@ export default {
         "cost_price": "Prix de Revient",
         "selling_price": "Prix de Vente",
         "min_stock": "Stock Min",
+        "lead_time_days": "Délai de réapprovisionnement (jours)",
         "status": "Statut",
         "barcode": "Code-barres"
       },
@@ -441,5 +442,16 @@ export default {
     "inStock": "{count} en stock · code-barres {code}",
     "createHint": "Créer un produit avec ce code-barres ?",
     "create": "Créer le produit"
+  },
+  "reorder": {
+    "title": "Suggestions de réapprovisionnement",
+    "body": "Minimums suggérés d’après les 30 derniers jours d’utilisation : de quoi couvrir le délai de réapprovisionnement, plus une marge de sécurité pour environ 95 % de chances de ne pas manquer de stock en attendant.",
+    "dailyUse": "Utilisation quotidienne",
+    "leadTime": "Délai (jours)",
+    "current": "Minimum actuel",
+    "suggested": "Suggéré",
+    "apply": "Appliquer",
+    "empty": "Aucune suggestion : il faut des sorties récentes, ou les minimums correspondent déjà.",
+    "loadFailed": "Impossible de charger les suggestions."
   }
 };

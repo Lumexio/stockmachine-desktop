@@ -169,6 +169,7 @@ export default {
         "cost_price": "Cost Price",
         "selling_price": "Selling Price",
         "min_stock": "Min Stock Threshold",
+        "lead_time_days": "Lead time (days)",
         "status": "Status",
         "barcode": "Barcode"
       },
@@ -448,5 +449,16 @@ export default {
     "inStock": "{count} in stock · barcode {code}",
     "createHint": "Create a product with this barcode?",
     "create": "Create product"
+  },
+  "reorder": {
+    "title": "Reorder suggestions",
+    "body": "Suggested minimums from the last 30 days of use: enough to cover the lead time, plus a safety margin for about a 95% chance of not running out while you wait for stock.",
+    "dailyUse": "Daily use",
+    "leadTime": "Lead time (days)",
+    "current": "Current minimum",
+    "suggested": "Suggested",
+    "apply": "Apply",
+    "empty": "No suggestions: products need recent withdrawals, or already match.",
+    "loadFailed": "Could not load the suggestions."
   }
 };
