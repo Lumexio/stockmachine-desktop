@@ -435,5 +435,11 @@ export default {
   "support": {
     "badge": "Supporter",
     "buyCoffee": "Угостить разработчика кофе"
+  },
+  "scanner": {
+    "notFound": "Нет товара со штрихкодом {code}",
+    "inStock": "На складе: {count} · штрихкод {code}",
+    "createHint": "Создать товар с этим штрихкодом?",
+    "create": "Создать товар"
   }
 };

@@ -1,4 +1,5 @@
-import { h, ref, computed, onMounted, onUnmounted, inject } from 'vue';
+import { h, ref, computed, onMounted, onUnmounted, inject, nextTick } from 'vue';
+import { onBarcodeScan } from '../../utils/barcode-scanner.js';
 import { useAuthStore } from '../../store/auth';
 import { useGenericFetchQueries } from '../../api/generic-fetch-queries';
 import { isPlanLimitReached } from '../../utils/plan-limits';
@@ -110,37 +111,36 @@ export default {
       items.value = [...items.value]; // Force reactivity update
     };
 
-    let barcodeBuffer = '';
-    let barcodeTimeout = null;
-
-    const handleKeydown = (e) => {
-      // Fast typing from a scanner ends with 'Enter'
-      if (e.key === 'Enter' && barcodeBuffer.length > 3) {
-        search.value = barcodeBuffer;
-        barcodeBuffer = '';
-        e.preventDefault();
-        return;
+    // A handheld scanner filters the table to the code; on products it also offers to adjust or create the item.
+    const handleScan = (code) => {
+      search.value = code;
+      if (props.endpoint === 'products') {
+        const product = items.value.find((item) => String(item.barcode ?? '').trim() === code) ?? null;
+        eventBus.emit('barcode:scanned', { code, product });
       }
-      
-      // Ignore modifier keys
-      if (e.key.length > 1) return;
-
-      barcodeBuffer += e.key;
-      clearTimeout(barcodeTimeout);
-      barcodeTimeout = setTimeout(() => {
-        barcodeBuffer = '';
-      }, 50); // 50ms threshold
     };
 
+    // Opens the create form with some fields filled in, for example the barcode a scanner just read.
+    const openCreateWith = async (defaults = {}) => {
+      openModal('create');
+      await nextTick(); // the modal clears its fields when it switches to create; fill them after that
+      props.formFields.forEach((field) => {
+        if (field.key in defaults) field.value = defaults[field.key];
+      });
+    };
+
+    let stopScanner = () => {};
     onMounted(() => {
       loadItems();
       eventBus.on('refreshData', handleRefresh);
-      window.addEventListener('keydown', handleKeydown);
+      eventBus.on('crud:create', openCreateWith);
+      stopScanner = onBarcodeScan(handleScan);
     });
 
     onUnmounted(() => {
       eventBus.off('refreshData', handleRefresh);
-      window.removeEventListener('keydown', handleKeydown);
+      eventBus.off('crud:create', openCreateWith);
+      stopScanner();
     });
 
     const handleClear = () => {

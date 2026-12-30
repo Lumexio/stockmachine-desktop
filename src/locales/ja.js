@@ -435,5 +435,11 @@ export default {
   "support": {
     "badge": "サポーター",
     "buyCoffee": "開発者にコーヒーをおごる"
+  },
+  "scanner": {
+    "notFound": "バーコード {code} の商品はありません",
+    "inStock": "在庫 {count} · バーコード {code}",
+    "createHint": "このバーコードで商品を作成しますか？",
+    "create": "商品を作成"
   }
 };

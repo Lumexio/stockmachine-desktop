@@ -442,5 +442,11 @@ export default {
   "support": {
     "badge": "Supporter",
     "buyCoffee": "Invítale un café al desarrollador"
+  },
+  "scanner": {
+    "notFound": "Ningún producto tiene el código {code}",
+    "inStock": "{count} en stock · código {code}",
+    "createHint": "¿Crear un producto con este código?",
+    "create": "Crear producto"
   }
 };
