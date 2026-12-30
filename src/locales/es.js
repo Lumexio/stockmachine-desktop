@@ -465,5 +465,11 @@ export default {
     "apply": "Aplicar",
     "empty": "Sin sugerencias: los productos necesitan salidas recientes, o ya coinciden.",
     "loadFailed": "No se pudieron cargar las sugerencias."
+  },
+  "trial": {
+    "daysLeft": "Prueba de Pro: quedan {days} días",
+    "lastDay": "Último día de tu prueba de Pro",
+    "body": "Al terminar conservas todos tus datos en el plan Gratis (100 productos, 1 ubicación). Elige un plan para seguir con Pro.",
+    "choose": "Elegir un plan"
   }
 };
