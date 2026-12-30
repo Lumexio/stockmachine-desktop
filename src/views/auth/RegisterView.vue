@@ -109,6 +109,9 @@
           >
             {{ i18n.t('auth.createAccount') }}
           </v-btn>
+          <p class="text-caption text-medium-emphasis text-center mt-3" data-test="legal-consent">
+            {{ i18n.t('auth.agreeStart') }}<a :href="TERMS_URL" @click.prevent="openExternal(TERMS_URL)">{{ i18n.t('auth.terms') }}</a>{{ i18n.t('auth.agreeAnd') }}<a :href="PRIVACY_URL" @click.prevent="openExternal(PRIVACY_URL)">{{ i18n.t('auth.privacy') }}</a>{{ i18n.t('auth.agreeEnd') }}
+          </p>
         </v-form>
       </v-card-text>
       <v-card-actions class="flex-column pa-4 pt-0">
@@ -176,6 +179,11 @@
   import { apiFetch } from '../../api/custom-fetch';
   import { getAll, clearAll } from '../../api/indexeddb';
   import * as XLSX from 'xlsx';
+
+  // The legal pages live on the public marketing site; open them in the system browser.
+  const TERMS_URL = 'https://www.stockmachine.online/terms';
+  const PRIVACY_URL = 'https://www.stockmachine.online/privacy';
+  const openExternal = (url) => window.api.send('toMain', { type: 'openExternal', url });
 
   const router = useRouter();
   const auth = useAuthStore();
