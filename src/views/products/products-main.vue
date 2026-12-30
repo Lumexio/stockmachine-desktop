@@ -1,6 +1,7 @@
 <script setup>
 import GenericTableCrud from '../../components/generics/generic-table-crud.js';
 import StockAdjustmentModal from '../../components/generics/StockAdjustmentModal.vue';
+import ReorderSuggestions from '../../components/products/ReorderSuggestions.vue';
 import { ref, inject, onUnmounted } from 'vue';
 import { useI18nStore } from '../../store/i18n';
 
@@ -33,6 +34,7 @@ let formFields = ref([
   { key: 'cost_price', type: 'number', label: i18n.t('forms.label.products.cost_price'), value: 0 },
   { key: 'selling_price', type: 'number', label: i18n.t('forms.label.products.selling_price'), value: 0 },
   { key: 'min_stock', type: 'number', label: i18n.t('forms.label.products.min_stock'), value: 10 },
+  { key: 'lead_time_days', type: 'number', label: i18n.t('forms.label.products.lead_time_days'), value: 7 },
 ]);
 let relations = ref([
   { key: 'category_id', endpoint: 'categories' },
@@ -48,6 +50,7 @@ const extraRowActions = ref([
 ]);
 
 // Stock adjustment modal state
+const showReorder = ref(false);
 const adjustModal = ref(false);
 const adjustProduct = ref(null);
 const adjustOperation = ref('entry');
@@ -86,6 +89,12 @@ function createScanned() {
 }
 </script>
 <template>
+  <div class="d-flex justify-end px-6 pt-4">
+    <v-btn variant="tonal" prepend-icon="mdi-chart-timeline-variant" data-test="open-reorder" @click="showReorder = true">
+      {{ i18n.t('reorder.title') }}
+    </v-btn>
+  </div>
+  <reorder-suggestions v-if="showReorder" v-model="showReorder" @applied="eventBus.emit('refreshData')" />
   <generic-table-crud
     :title="title"
     :columns="columns"
