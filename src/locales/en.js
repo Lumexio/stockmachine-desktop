@@ -465,5 +465,11 @@ export default {
     "apply": "Apply",
     "empty": "No suggestions: products need recent withdrawals, or already match.",
     "loadFailed": "Could not load the suggestions."
+  },
+  "trial": {
+    "daysLeft": "Pro trial: {days} days left",
+    "lastDay": "Last day of your Pro trial",
+    "body": "When it ends you keep all your data on the Free plan (100 products, 1 location). Choose a plan to keep Pro.",
+    "choose": "Choose a plan"
   }
 };
