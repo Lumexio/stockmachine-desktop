@@ -18,6 +18,8 @@ export interface User {
     name: string;
     plan_id: 'free' | 'pro' | 'max';
     account_type: 'individual' | 'team';
+    // Set while the organisation is on its Pro trial (plan_id reads 'pro' until then).
+    trial_ends_at?: string | null;
   } | null;
 }
 
