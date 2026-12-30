@@ -464,5 +464,15 @@ export default {
     "lastDay": "Dernier jour de votre essai Pro",
     "body": "À la fin, vous gardez toutes vos données avec l’offre Gratuite (100 produits, 1 site). Choisissez une offre pour rester en Pro.",
     "choose": "Choisir une offre"
+  },
+  "usage": {
+    "title": "Utilisation : {plan}",
+    "products": "Produits",
+    "locations": "Sites",
+    "accounts": "Comptes",
+    "nearLimit": "Vous approchez de la limite de votre offre. Passez à l’offre supérieure avant qu’elle ne bloque les ajouts.",
+    "atLimit": "Vous avez atteint la limite de votre offre : les nouveaux ajouts sont en pause jusqu’à la mise à niveau. Rien n’est supprimé.",
+    "seePlans": "Voir les offres",
+    "proBadge": "Pro"
   }
 };
