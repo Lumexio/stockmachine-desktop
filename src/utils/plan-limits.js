@@ -1,10 +1,10 @@
 export function getPlanLimits(planId) {
   switch (planId) {
-    case 'max': return { products: 500 };
-    case 'pro': return { products: 150 };
+    case 'max': return { products: 5000 };
+    case 'pro': return { products: 1000 };
     case 'free':
     default:
-      return { products: 50 };
+      return { products: 100 };
   }
 }
 

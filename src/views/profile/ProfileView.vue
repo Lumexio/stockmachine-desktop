@@ -95,11 +95,11 @@
               <v-list density="compact" bg-color="transparent" class="flex-grow-1">
                 <v-list-item class="px-0">
                   <template v-slot:prepend><v-icon color="success" size="small" class="mr-3">mdi-check-circle</v-icon></template>
-                  <v-list-item-title>Max Products: <strong>{{ currentPlan === 'max' ? '500' : currentPlan === 'pro' ? '150' : '50' }}</strong></v-list-item-title>
+                  <v-list-item-title>Max Products: <strong>{{ PLAN_INFO[planKey].products.toLocaleString() }}</strong></v-list-item-title>
                 </v-list-item>
                 <v-list-item class="px-0">
                   <template v-slot:prepend><v-icon color="success" size="small" class="mr-3">mdi-check-circle</v-icon></template>
-                  <v-list-item-title>Max Locations: <strong>{{ currentPlan === 'max' ? '10' : currentPlan === 'pro' ? '5' : '1' }}</strong></v-list-item-title>
+                  <v-list-item-title>Max Locations: <strong>{{ PLAN_INFO[planKey].locations }}</strong></v-list-item-title>
                 </v-list-item>
                 <v-list-item class="px-0">
                   <template v-slot:prepend><v-icon color="success" size="small" class="mr-3">mdi-check-circle</v-icon></template>
@@ -107,7 +107,7 @@
                 </v-list-item>
                 <v-list-item class="px-0">
                   <template v-slot:prepend><v-icon color="success" size="small" class="mr-3">mdi-check-circle</v-icon></template>
-                  <v-list-item-title>Team Accounts: <strong>{{ currentPlan === 'max' ? '50 Accounts' : currentPlan === 'pro' ? '15 Accounts' : '5 Accounts' }}</strong></v-list-item-title>
+                  <v-list-item-title>Team Accounts: <strong>{{ PLAN_INFO[planKey].accounts }} Accounts</strong></v-list-item-title>
                 </v-list-item>
               </v-list>
               <div class="mt-4">
@@ -140,24 +140,28 @@
                 </div>
 
                 <div class="d-flex flex-column ga-3 flex-grow-1 justify-center">
+                  <v-btn-toggle v-if="currentPlan !== 'max'" v-model="yearly" mandatory density="compact" variant="outlined" divided class="align-self-center" data-test="billing-interval">
+                    <v-btn :value="false">Monthly</v-btn>
+                    <v-btn :value="true">Yearly · 2 months free</v-btn>
+                  </v-btn-toggle>
                   <div v-if="currentPlan === 'free'" class="d-flex flex-column ga-2">
                     <v-btn
                       color="info"
                       size="large"
                       variant="tonal"
                       class=" font-weight-bold w-100"
-                      @click="triggerStripeCheckout('pro', 'individual')"
+                      @click="triggerStripeCheckout('pro', 'individual', yearly ? 'year' : 'month')"
                     >
-                      Upgrade to Pro Solo <span class="ml-1 opacity-70">($4/mo)</span>
+                      Upgrade to Pro Solo <span class="ml-1 opacity-70">{{ priceLabel('pro', 'solo') }}</span>
                     </v-btn>
                     <v-btn
                       color="info"
                       size="large"
                       variant="tonal"
                       class=" font-weight-bold w-100"
-                      @click="triggerStripeCheckout('pro', 'team')"
+                      @click="triggerStripeCheckout('pro', 'team', yearly ? 'year' : 'month')"
                     >
-                      Upgrade to Pro Team <span class="ml-1 opacity-70">($7/mo)</span>
+                      Upgrade to Pro Team <span class="ml-1 opacity-70">{{ priceLabel('pro', 'team') }}</span>
                     </v-btn>
                   </div>
 
@@ -166,18 +170,18 @@
                       color="primary"
                       size="large"
                       class="font-weight-bold w-100"
-                      @click="triggerStripeCheckout('max', 'individual')"
+                      @click="triggerStripeCheckout('max', 'individual', yearly ? 'year' : 'month')"
                     >
-                      Upgrade to Max Solo <span class="ml-1 opacity-90">($11.99/mo)</span>
+                      Upgrade to Max Solo <span class="ml-1 opacity-90">{{ priceLabel('max', 'solo') }}</span>
                       <v-icon right size="small" class="ml-2">mdi-star-four-points</v-icon>
                     </v-btn>
                     <v-btn
                       color="primary"
                       size="large"
                       class="font-weight-bold w-100"
-                      @click="triggerStripeCheckout('max', 'team')"
+                      @click="triggerStripeCheckout('max', 'team', yearly ? 'year' : 'month')"
                     >
-                      Upgrade to Max Team <span class="ml-1 opacity-90">($19.99/mo)</span>
+                      Upgrade to Max Team <span class="ml-1 opacity-90">{{ priceLabel('max', 'team') }}</span>
                       <v-icon right size="small" class="ml-2">mdi-star-four-points</v-icon>
                     </v-btn>
                   </div>
@@ -535,7 +539,21 @@ async function updateProfile() {
   }
 }
 
-async function triggerStripeCheckout(targetPlan: 'pro' | 'max', targetAccountType: 'individual' | 'team') {
+// Same limits and prices as the backend's PLAN_LIMITS (it enforces them); a year costs 10 months.
+const PLAN_INFO = {
+  free: { products: 100, locations: 1, accounts: 1, solo: 0, team: 0 },
+  pro: { products: 1000, locations: 3, accounts: 10, solo: 5, team: 9 },
+  max: { products: 5000, locations: 10, accounts: 50, solo: 15, team: 25 },
+} as const;
+const YEAR_MONTHS = 10;
+const yearly = ref(false);
+const planKey = computed(() => (currentPlan.value in PLAN_INFO ? currentPlan.value : 'free') as keyof typeof PLAN_INFO);
+function priceLabel(plan: 'pro' | 'max', type: 'solo' | 'team') {
+  const monthly = PLAN_INFO[plan][type];
+  return yearly.value ? '($' + monthly * YEAR_MONTHS + '/yr)' : '($' + monthly + '/mo)';
+}
+
+async function triggerStripeCheckout(targetPlan: 'pro' | 'max', targetAccountType: 'individual' | 'team', interval: 'month' | 'year' = 'month') {
   activeTargetPlan.value = targetPlan;
   activeTargetAccountType.value = targetAccountType;
   try {
@@ -544,6 +562,7 @@ async function triggerStripeCheckout(targetPlan: 'pro' | 'max', targetAccountTyp
       body: JSON.stringify({
         target_plan: targetPlan,
         target_account_type: targetAccountType,
+        interval,
         return_url: 'https://stockmachine.online/app/return' // Fallback for backend validation
       }),
     })) as { checkout_url?: string; client_secret?: string };
