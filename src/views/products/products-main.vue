@@ -1,7 +1,7 @@
 <script setup>
 import GenericTableCrud from '../../components/generics/generic-table-crud.js';
 import StockAdjustmentModal from '../../components/generics/StockAdjustmentModal.vue';
-import { ref, inject } from 'vue';
+import { ref, inject, onUnmounted } from 'vue';
 import { useI18nStore } from '../../store/i18n';
 
 const i18n = useI18nStore();
@@ -63,6 +63,27 @@ eventBus.on('stock:withdrawal', (product) => {
   adjustOperation.value = 'withdrawal';
   adjustModal.value = true;
 });
+
+// The table reports handheld scans; offer an entry or withdrawal for the product, or to create it.
+const scan = ref(null);
+const scanOpen = ref(false);
+const onScanned = (result) => {
+  if (adjustModal.value) return; // finish the open adjustment first
+  scan.value = result;
+  scanOpen.value = true;
+};
+eventBus.on('barcode:scanned', onScanned);
+onUnmounted(() => eventBus.off('barcode:scanned', onScanned));
+
+function adjustScanned(operation) {
+  scanOpen.value = false;
+  eventBus.emit(`stock:${operation}`, scan.value.product);
+}
+
+function createScanned() {
+  scanOpen.value = false;
+  eventBus.emit('crud:create', { barcode: scan.value.code });
+}
 </script>
 <template>
   <generic-table-crud
@@ -79,4 +100,29 @@ eventBus.on('stock:withdrawal', (product) => {
     :operation="adjustOperation"
     @done="eventBus.emit('refreshData')"
   />
+  <v-dialog v-model="scanOpen" max-width="420">
+    <v-card v-if="scan" data-test="scan-result">
+      <v-card-title class="text-h6 pa-4">
+        {{ scan.product ? scan.product.name : i18n.t('scanner.notFound', { code: scan.code }) }}
+      </v-card-title>
+      <v-card-text class="pa-4 pt-0">
+        {{ scan.product ? i18n.t('scanner.inStock', { count: scan.product.quantity, code: scan.code }) : i18n.t('scanner.createHint') }}
+      </v-card-text>
+      <v-card-actions class="pa-4 pt-0">
+        <v-btn variant="text" @click="scanOpen = false">{{ i18n.t('actions.cancel') }}</v-btn>
+        <v-spacer />
+        <template v-if="scan.product">
+          <v-btn color="warning" variant="tonal" data-test="scan-withdrawal" @click="adjustScanned('withdrawal')">
+            {{ i18n.t('actions.withdrawal') }}
+          </v-btn>
+          <v-btn color="success" variant="flat" autofocus data-test="scan-entry" @click="adjustScanned('entry')">
+            {{ i18n.t('actions.entry') }}
+          </v-btn>
+        </template>
+        <v-btn v-else color="primary" variant="flat" autofocus data-test="scan-create" @click="createScanned">
+          {{ i18n.t('scanner.create') }}
+        </v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
 </template>
