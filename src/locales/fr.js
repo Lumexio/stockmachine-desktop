@@ -458,5 +458,11 @@ export default {
     "apply": "Appliquer",
     "empty": "Aucune suggestion : il faut des sorties récentes, ou les minimums correspondent déjà.",
     "loadFailed": "Impossible de charger les suggestions."
+  },
+  "trial": {
+    "daysLeft": "Essai Pro : encore {days} jours",
+    "lastDay": "Dernier jour de votre essai Pro",
+    "body": "À la fin, vous gardez toutes vos données avec l’offre Gratuite (100 produits, 1 site). Choisissez une offre pour rester en Pro.",
+    "choose": "Choisir une offre"
   }
 };
