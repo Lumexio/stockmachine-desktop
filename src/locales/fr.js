@@ -435,5 +435,11 @@ export default {
   "support": {
     "badge": "Supporter",
     "buyCoffee": "Offrir un café au développeur"
+  },
+  "scanner": {
+    "notFound": "Aucun produit n’a le code-barres {code}",
+    "inStock": "{count} en stock · code-barres {code}",
+    "createHint": "Créer un produit avec ce code-barres ?",
+    "create": "Créer le produit"
   }
 };

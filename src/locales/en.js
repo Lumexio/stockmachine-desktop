@@ -442,5 +442,11 @@ export default {
   "support": {
     "badge": "Supporter",
     "buyCoffee": "Buy the dev a coffee"
+  },
+  "scanner": {
+    "notFound": "No product has barcode {code}",
+    "inStock": "{count} in stock · barcode {code}",
+    "createHint": "Create a product with this barcode?",
+    "create": "Create product"
   }
 };
