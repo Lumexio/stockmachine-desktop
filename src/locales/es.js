@@ -471,5 +471,15 @@ export default {
     "lastDay": "Último día de tu prueba de Pro",
     "body": "Al terminar conservas todos tus datos en el plan Gratis (100 productos, 1 ubicación). Elige un plan para seguir con Pro.",
     "choose": "Elegir un plan"
+  },
+  "usage": {
+    "title": "Uso de {plan}",
+    "products": "Productos",
+    "locations": "Ubicaciones",
+    "accounts": "Cuentas",
+    "nearLimit": "Estás cerca del límite de tu plan. Mejora antes de que se detengan las altas nuevas.",
+    "atLimit": "Llegaste al límite de tu plan: las altas nuevas se pausan hasta que mejores. No se borra nada.",
+    "seePlans": "Ver planes",
+    "proBadge": "Pro"
   }
 };
