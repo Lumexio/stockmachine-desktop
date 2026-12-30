@@ -4,34 +4,34 @@ import { getPlanLimits, isPlanLimitReached } from '../src/utils/plan-limits';
 describe('Plan Limits Utility', () => {
   it('should return correct limits for free plan', () => {
     const limits = getPlanLimits('free');
-    expect(limits.products).toBe(50);
+    expect(limits.products).toBe(100);
   });
 
   it('should return correct limits for pro plan', () => {
     const limits = getPlanLimits('pro');
-    expect(limits.products).toBe(150);
+    expect(limits.products).toBe(1000);
   });
 
   it('should return correct limits for max plan', () => {
     const limits = getPlanLimits('max');
-    expect(limits.products).toBe(500);
+    expect(limits.products).toBe(5000);
   });
 
   it('should default to free plan limits if unknown', () => {
     const limits = getPlanLimits('unknown');
-    expect(limits.products).toBe(50);
+    expect(limits.products).toBe(100);
   });
 
   it('should correctly block when product limit is reached', () => {
-    expect(isPlanLimitReached('free', 49)).toBe(false);
-    expect(isPlanLimitReached('free', 50)).toBe(true);
-    expect(isPlanLimitReached('free', 51)).toBe(true);
+    expect(isPlanLimitReached('free', 99)).toBe(false);
+    expect(isPlanLimitReached('free', 100)).toBe(true);
+    expect(isPlanLimitReached('free', 101)).toBe(true);
 
-    expect(isPlanLimitReached('pro', 149)).toBe(false);
-    expect(isPlanLimitReached('pro', 150)).toBe(true);
+    expect(isPlanLimitReached('pro', 999)).toBe(false);
+    expect(isPlanLimitReached('pro', 1000)).toBe(true);
 
-    expect(isPlanLimitReached('max', 499)).toBe(false);
-    expect(isPlanLimitReached('max', 500)).toBe(true);
+    expect(isPlanLimitReached('max', 4999)).toBe(false);
+    expect(isPlanLimitReached('max', 5000)).toBe(true);
   });
 
   it('should never block non-products entities', () => {

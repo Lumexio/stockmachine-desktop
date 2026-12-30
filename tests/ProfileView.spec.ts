@@ -111,3 +111,30 @@ describe('ProfileView subscription and team administration', () => {
   });
 });
 
+
+describe('ProfileView plans and yearly billing (desktop)', () => {
+  it('shows the free limits and new prices, and sends the yearly choice to checkout', async () => {
+    apiFetch.mockReset().mockImplementation(async (path: string) =>
+      path === '/billing/checkout-session' ? { client_secret: 'cs_1' } : { data: [] });
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, json: async () => ({}) })));
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    useAuthStore().$patch({
+      accessToken: 't',
+      user: { id: 1, name: 'Ann', email: 'a@x.io', role: 'owner', account_type: 'individual', organization: { plan_id: 'free', account_type: 'individual' } } as any,
+    });
+    const wrapper = mount(ProfileView, { global: { plugins: [pinia, vuetify], stubs: { CheckoutModal: true, ChangePasswordCard: true } } });
+    await flushPromises();
+
+    expect(wrapper.text()).toMatch(/Max Products:\s*100/);
+    expect(wrapper.text()).toContain('($5/mo)');
+    await wrapper.find('[data-test="billing-interval"]').findAll('button')[1].trigger('click');
+    expect(wrapper.text()).toContain('($50/yr)');
+    expect(wrapper.text()).toContain('($250/yr)');
+
+    await wrapper.findAll('button').find((b) => b.text().includes('Pro Solo'))!.trigger('click');
+    await flushPromises();
+    const call = apiFetch.mock.calls.find(([path]) => path === '/billing/checkout-session');
+    expect(JSON.parse(call![1].body)).toMatchObject({ target_plan: 'pro', target_account_type: 'individual', interval: 'year' });
+  });
+});
