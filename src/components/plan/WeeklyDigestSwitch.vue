@@ -28,9 +28,10 @@
 
   async function save(value: boolean | null) {
     pending.value = !!value;
+    const userId = auth.user?.id; // a sign-out and sign-in meanwhile must not get this person's choice
     try {
       await apiFetch('/auth/profile', { method: 'POST', body: JSON.stringify({ weekly_digest: !!value }) });
-      if (auth.user) auth.user.weekly_digest = !!value;
+      if (auth.user && auth.user.id === userId) auth.user.weekly_digest = !!value;
     } catch {
       // nothing saved: the switch goes back to the stored value
     } finally {
