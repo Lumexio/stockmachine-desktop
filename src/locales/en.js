@@ -488,6 +488,10 @@ export default {
     "mercadolibre": "Connect Mercado Libre",
     "mercadolibreHint": "Keep your listings' stock in sync automatically."
   },
+  "digest": {
+    "label": "Weekly summary email",
+    "hint": "Every Monday: what is running low, best sellers and how much stock moved."
+  },
   "usage": {
     "title": "{plan} usage",
     "products": "Products",

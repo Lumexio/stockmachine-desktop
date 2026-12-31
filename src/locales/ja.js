@@ -481,6 +481,10 @@ export default {
     "mercadolibre": "Mercado Libreを連携",
     "mercadolibreHint": "出品の在庫を自動で同期します。"
   },
+  "digest": {
+    "label": "週次サマリーメール",
+    "hint": "毎週月曜日：在庫不足の商品、売れ筋、在庫の動きをお知らせします。"
+  },
   "usage": {
     "title": "{plan} の利用状況",
     "products": "商品",

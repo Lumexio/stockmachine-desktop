@@ -488,6 +488,10 @@ export default {
     "mercadolibre": "Conecta Mercado Libre",
     "mercadolibreHint": "Mantén el stock de tus publicaciones sincronizado automáticamente."
   },
+  "digest": {
+    "label": "Resumen semanal por correo",
+    "hint": "Cada lunes: lo que se está agotando, los más vendidos y cuánto stock se movió."
+  },
   "usage": {
     "title": "Uso de {plan}",
     "products": "Productos",
