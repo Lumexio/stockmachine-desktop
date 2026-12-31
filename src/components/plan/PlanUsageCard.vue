@@ -65,12 +65,15 @@
   const eventBus = inject<{ on: (e: string, f: () => void) => void; off: (e: string, f: () => void) => void } | null>('eventBus', null);
 
   // Same guard as the dashboard: a request without a session would trigger a refresh and log offline users out.
+  let latest = 0; // only the newest request may update the card, whichever finishes last
   async function load() {
     if (!isOnline.value || !auth.isAuthenticated) return;
+    const request = ++latest;
     try {
-      status.value = (await apiFetch<{ data: Status }>('/billing/subscription')).data;
+      const data = (await apiFetch<{ data: Status }>('/billing/subscription')).data;
+      if (request === latest) status.value = data;
     } catch {
-      status.value = null; // the dashboard still works without the meters
+      if (request === latest) status.value = null; // the dashboard still works without the meters
     }
   }
 

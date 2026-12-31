@@ -82,6 +82,18 @@ describe('PlanUsageCard', () => {
     expect(card.find('[data-test="usage-locations"]').text()).toBe('2 / 3');
   });
 
+  it('ignores an older request that finishes after a newer one', async () => {
+    let finishOld: (value: unknown) => void = () => undefined;
+    apiFetch.mockReturnValueOnce(new Promise((resolve) => { finishOld = resolve; }));
+    const card = await mountAs('owner');
+    apiFetch.mockResolvedValueOnce(status('pro', { products: 120, locations: 2, accounts: 2 }));
+    handlers.refreshData();
+    await flushPromises();
+    finishOld(status('pro', { products: 120, locations: 1, accounts: 2 }));
+    await flushPromises();
+    expect(card.find('[data-test="usage-locations"]').text()).toBe('2 / 3');
+  });
+
   it('hides itself when the plan status cannot load, so the dashboard still works', async () => {
     apiFetch.mockImplementation(() => Promise.reject(new Error('offline')));
     expect((await mountAs('owner')).find('[data-test="plan-usage"]').exists()).toBe(false);
