@@ -471,5 +471,17 @@ export default {
     "lastDay": "Last day of your Pro trial",
     "body": "When it ends you keep all your data on the Free plan (100 products, 1 location). Choose a plan to keep Pro.",
     "choose": "Choose a plan"
+  },
+  "usage": {
+    "title": "{plan} usage",
+    "products": "Products",
+    "locations": "Locations",
+    "accounts": "Accounts",
+    "nearLimit": "You are close to your plan's limit. Upgrade before it stops new additions.",
+    "atLimit": "You reached your plan's limit: new additions are paused until you upgrade. Nothing is deleted.",
+    "nearLimitMax": "You are close to the Max plan's limit. Remove items you no longer need, or contact us for more room.",
+    "atLimitMax": "You reached the Max plan's limit: new additions are paused. Remove items you no longer need, or contact us. Nothing is deleted.",
+    "seePlans": "See plans",
+    "proBadge": "Pro"
   }
 };
