@@ -28,6 +28,13 @@ jobs:
       - name: Install
         run: npm ci
 
+      # The app compares its own version with the latest release tag: without this every release says 1.0.3.
+      - name: Set version from tag
+        shell: bash
+        run: npm pkg set version="${TAG#v}"
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
       - name: Build Windows installer
         run: npm run make-win
 
@@ -56,6 +63,13 @@ jobs:
 
       - name: Install
         run: npm ci
+
+      # The app compares its own version with the latest release tag: without this every release says 1.0.3.
+      - name: Set version from tag
+        shell: bash
+        run: npm pkg set version="${TAG#v}"
+        env:
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
 
       - name: Build Linux package
         run: npm run make-linux
