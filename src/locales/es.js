@@ -479,6 +479,8 @@ export default {
     "accounts": "Cuentas",
     "nearLimit": "Estás cerca del límite de tu plan. Mejora antes de que se detengan las altas nuevas.",
     "atLimit": "Llegaste al límite de tu plan: las altas nuevas se pausan hasta que mejores. No se borra nada.",
+    "nearLimitMax": "Estás cerca del límite del plan Max. Quita artículos que ya no uses o contáctanos para tener más espacio.",
+    "atLimitMax": "Llegaste al límite del plan Max: las altas nuevas se pausan. Quita artículos que ya no uses o contáctanos. No se borra nada.",
     "seePlans": "Ver planes",
     "proBadge": "Pro"
   }
