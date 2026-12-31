@@ -75,6 +75,7 @@
   }
 
   watch(isOnline, (online) => { if (online) load(); });
-  onMounted(() => { load(); eventBus?.on('refreshData', load); });
-  onUnmounted(() => eventBus?.off('refreshData', load));
+  // Coming back from the browser (Mercado Libre is connected on the web) should show the new progress.
+  onMounted(() => { load(); eventBus?.on('refreshData', load); window.addEventListener('focus', load); });
+  onUnmounted(() => { eventBus?.off('refreshData', load); window.removeEventListener('focus', load); });
 </script>

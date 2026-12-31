@@ -74,5 +74,11 @@ describe('SetupChecklist', () => {
     handlers.refreshData();
     await flushPromises();
     expect(card.find('[data-test="setup-progress"]').text()).toBe('1 of 5 done');
+
+    // Back from the browser after connecting Mercado Libre on the web.
+    apiFetch.mockResolvedValue({ data: { show: true, steps: steps(['product', 'mercadolibre']) } });
+    window.dispatchEvent(new Event('focus'));
+    await flushPromises();
+    expect(card.find('[data-test="setup-progress"]').text()).toBe('2 of 5 done');
   });
 });
