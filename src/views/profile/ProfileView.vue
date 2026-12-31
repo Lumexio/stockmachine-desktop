@@ -261,6 +261,8 @@
       <v-card-title class="text-h6 pa-4">{{ i18n.t('settings.account') }}</v-card-title>
       <v-divider />
       <v-card-text class="pa-4">
+        <!-- Owners and admins get the Monday summary email. -->
+        <WeeklyDigestSwitch v-if="isOwnerOrAdmin" class="mb-4" />
         <div class="d-flex ga-3 flex-wrap">
           <v-btn color="error" variant="tonal" prepend-icon="mdi-logout" @click="logout">
             {{ i18n.t('auth.logout') }}
@@ -334,6 +336,7 @@ import { useAuthStore } from '@/store/auth';
 import { apiFetch } from '@/api/custom-fetch';
 import { getQueueLength, clearAllQueued } from '@/api/indexeddb';
 import CheckoutModal from './CheckoutModal.vue';
+import WeeklyDigestSwitch from '@/components/plan/WeeklyDigestSwitch.vue';
 import ChangePasswordCard from '@/components/auth/ChangePasswordCard.vue';
 
 const route = useRoute();

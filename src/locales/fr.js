@@ -481,6 +481,10 @@ export default {
     "mercadolibre": "Connectez Mercado Libre",
     "mercadolibreHint": "Gardez le stock de vos annonces synchronisé automatiquement."
   },
+  "digest": {
+    "label": "Résumé hebdomadaire par e-mail",
+    "hint": "Chaque lundi : ce qui s’épuise, les meilleures ventes et les mouvements de stock."
+  },
   "usage": {
     "title": "Utilisation : {plan}",
     "products": "Produits",
