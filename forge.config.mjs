@@ -30,7 +30,7 @@ export default {
         shortcutName: 'STOCKMACHINE',
         setupIcon: './images/icon.ico',
         loadingGif: './images/loading.gif',
-        setupExe: `STOCKMACHINE-${process.env.VERSION}-Setup.exe`
+        setupExe: `STOCKMACHINE-${process.env.npm_package_version}-Setup.exe` // set by `npm run make-*`
       },
     },
     {
