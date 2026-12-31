@@ -472,6 +472,22 @@ export default {
     "body": "Al terminar conservas todos tus datos en el plan Gratis (100 productos, 1 ubicación). Elige un plan para seguir con Pro.",
     "choose": "Elegir un plan"
   },
+  "setupChecklist": {
+    "title": "Empieza aquí",
+    "progress": "{done} de {total} listos",
+    "pro": "Pro",
+    "open": "Ir",
+    "product": "Agrega tu primer producto",
+    "productHint": "Todo lo demás empieza aquí.",
+    "stockEntry": "Registra una entrada de stock",
+    "stockEntryHint": "Recibe stock para que las cantidades y alertas de stock bajo sean correctas.",
+    "labels": "Etiqueta tus productos",
+    "labelsHint": "Imprime etiquetas QR desde la app móvil o agrega un código de barras a un producto.",
+    "teammate": "Invita a alguien de tu equipo",
+    "teammateHint": "Reparte el trabajo. Las invitaciones están en tu perfil.",
+    "mercadolibre": "Conecta Mercado Libre",
+    "mercadolibreHint": "Mantén el stock de tus publicaciones sincronizado automáticamente."
+  },
   "usage": {
     "title": "Uso de {plan}",
     "products": "Productos",

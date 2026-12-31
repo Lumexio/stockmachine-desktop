@@ -465,6 +465,22 @@ export default {
     "body": "終了後も無料プラン（100 商品、1 拠点）ですべてのデータを保持できます。Pro を続けるにはプランを選んでください。",
     "choose": "プランを選ぶ"
   },
+  "setupChecklist": {
+    "title": "はじめに",
+    "progress": "{total}件中{done}件完了",
+    "pro": "Pro",
+    "open": "開く",
+    "product": "最初の商品を追加",
+    "productHint": "ここからすべてが始まります。",
+    "stockEntry": "入庫を記録",
+    "stockEntryHint": "入庫すると数量と在庫不足アラートが正しくなります。",
+    "labels": "商品にラベルを付ける",
+    "labelsHint": "モバイルアプリでQRラベルを印刷するか、商品にバーコードを追加します。",
+    "teammate": "チームメンバーを招待",
+    "teammateHint": "作業を分担しましょう。招待はプロフィールから行えます。",
+    "mercadolibre": "Mercado Libreを連携",
+    "mercadolibreHint": "出品の在庫を自動で同期します。"
+  },
   "usage": {
     "title": "{plan} の利用状況",
     "products": "商品",
