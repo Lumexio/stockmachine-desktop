@@ -28,6 +28,8 @@
       </v-col>
     </v-row>
 
+    <PlanUsageCard />
+
     <!-- Category Stock Levels Chart -->
     <v-card class="mb-6">
       <v-card-title class="pa-4 text-h6">
@@ -110,6 +112,7 @@
   import { parseServerDate } from '../../utils/server-date';
   import { ref, onMounted, onUnmounted, computed, inject, watch } from 'vue';
   import { apiFetch } from '../../api/custom-fetch';
+  import PlanUsageCard from '../../components/plan/PlanUsageCard.vue';
   import { useI18nStore } from '../../store/i18n';
   import { useConnectivity } from '../../composables/use-connectivity';
   import { useAuthStore } from '../../store/auth';
