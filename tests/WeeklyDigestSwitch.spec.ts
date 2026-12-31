@@ -13,10 +13,9 @@ async function mountWith(weekly_digest?: boolean) {
   setActivePinia(pinia);
   const auth = useAuthStore();
   auth.$patch({ accessToken: 't', user: { id: 1, name: 'A', email: 'a@x.io', role: 'owner', org_id: 1, weekly_digest } as any });
-  auth.fetchUser = vi.fn().mockResolvedValue(undefined);
   const wrapper = mount(WeeklyDigestSwitch, { global: { plugins: [pinia, vuetify] } });
   await flushPromises();
-  return wrapper;
+  return Object.assign(wrapper, { auth });
 }
 
 const input = (w: Awaited<ReturnType<typeof mountWith>>) => w.find('input[type="checkbox"]');
@@ -32,6 +31,15 @@ describe('WeeklyDigestSwitch', () => {
     await input(toggle).setValue(false);
     await flushPromises();
     expect(apiFetch).toHaveBeenCalledWith('/auth/profile', { method: 'POST', body: JSON.stringify({ weekly_digest: false }) });
+    expect(toggle.auth.user?.weekly_digest).toBe(false); // stored even if a later profile refresh fails
+    expect((input(toggle).element as HTMLInputElement).checked).toBe(false);
+  });
+
+  it('follows the stored preference when another screen changes it', async () => {
+    const toggle = await mountWith(true);
+    toggle.auth.user!.weekly_digest = false;
+    await flushPromises();
+    expect((input(toggle).element as HTMLInputElement).checked).toBe(false);
   });
 
   it('goes back to the saved state when saving fails', async () => {

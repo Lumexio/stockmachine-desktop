@@ -1,9 +1,9 @@
 <template>
   <div data-test="weekly-digest">
     <v-switch
-      v-model="enabled"
-      :loading="saving"
-      :disabled="saving"
+      :model-value="pending ?? enabled"
+      :loading="pending !== null"
+      :disabled="pending !== null"
       color="primary"
       inset
       hide-details
@@ -15,25 +15,26 @@
 </template>
 
 <script setup lang="ts">
-  import { ref } from 'vue';
+  import { computed, ref } from 'vue';
   import { apiFetch } from '@/api/custom-fetch';
   import { useAuthStore } from '@/store/auth';
   import { useI18nStore } from '@/store/i18n';
 
   const i18n = useI18nStore();
   const auth = useAuthStore();
-  const enabled = ref(auth.user?.weekly_digest !== false); // older servers omit it: it is on by default
-  const saving = ref(false);
+  // Shows the saved preference (older servers omit it: on), or the value being saved until the server answers.
+  const enabled = computed(() => auth.user?.weekly_digest !== false);
+  const pending = ref<boolean | null>(null);
 
   async function save(value: boolean | null) {
-    saving.value = true;
+    pending.value = !!value;
     try {
       await apiFetch('/auth/profile', { method: 'POST', body: JSON.stringify({ weekly_digest: !!value }) });
-      await auth.fetchUser();
+      if (auth.user) auth.user.weekly_digest = !!value;
     } catch {
-      enabled.value = !value; // keep showing what the server has
+      // nothing saved: the switch goes back to the stored value
     } finally {
-      saving.value = false;
+      pending.value = null;
     }
   }
 </script>
