@@ -28,6 +28,7 @@
       </v-col>
     </v-row>
 
+    <SetupChecklist />
     <PlanUsageCard />
 
     <!-- Category Stock Levels Chart -->
@@ -113,6 +114,7 @@
   import { ref, onMounted, onUnmounted, computed, inject, watch } from 'vue';
   import { apiFetch } from '../../api/custom-fetch';
   import PlanUsageCard from '../../components/plan/PlanUsageCard.vue';
+  import SetupChecklist from '../../components/plan/SetupChecklist.vue';
   import { useI18nStore } from '../../store/i18n';
   import { useConnectivity } from '../../composables/use-connectivity';
   import { useAuthStore } from '../../store/auth';
