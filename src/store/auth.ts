@@ -13,6 +13,8 @@ export interface User {
   email_verified?: boolean;
   // Date of the first "Buy the dev a coffee" payment; null or missing otherwise.
   supporter_since?: string | null;
+  // Monday summary email; older servers omit it (treated as on).
+  weekly_digest?: boolean;
   organization?: {
     id: number;
     name: string;
