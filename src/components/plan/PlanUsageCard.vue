@@ -17,7 +17,7 @@
       <!-- At 80% of any limit, say so before the limit stops the next addition. -->
       <v-alert v-if="nearLimit" :type="atLimit ? 'error' : 'warning'" variant="tonal" class="mt-4" data-test="usage-nudge">
         <div class="d-flex flex-wrap align-center ga-3">
-          <span class="flex-grow-1">{{ atLimit ? i18n.t('usage.atLimit') : i18n.t('usage.nearLimit') }}</span>
+          <span class="flex-grow-1">{{ i18n.t(`usage.${atLimit ? 'atLimit' : 'nearLimit'}${status.plan_id === 'max' ? 'Max' : ''}`) }}</span>
           <v-btn v-if="canUpgrade" color="primary" to="/profile" data-test="usage-upgrade">{{ i18n.t('usage.seePlans') }}</v-btn>
         </div>
       </v-alert>
@@ -26,10 +26,11 @@
 </template>
 
 <script setup lang="ts">
-  import { computed, onMounted, ref } from 'vue';
+  import { computed, inject, onMounted, onUnmounted, ref, watch } from 'vue';
   import { apiFetch } from '../../api/custom-fetch';
   import { useAuthStore } from '../../store/auth';
   import { useI18nStore } from '../../store/i18n';
+  import { useConnectivity } from '../../composables/use-connectivity';
 
   type Status = {
     plan_id: 'free' | 'pro' | 'max';
@@ -60,11 +61,20 @@
   // Only owners and admins can change the plan, and Max has nothing above it.
   const canUpgrade = computed(() => status.value?.plan_id !== 'max' && ['owner', 'admin'].includes(auth.user?.role ?? ''));
 
-  onMounted(async () => {
+  const { isOnline } = useConnectivity();
+  const eventBus = inject<{ on: (e: string, f: () => void) => void; off: (e: string, f: () => void) => void } | null>('eventBus', null);
+
+  // Same guard as the dashboard: a request without a session would trigger a refresh and log offline users out.
+  async function load() {
+    if (!isOnline.value || !auth.isAuthenticated) return;
     try {
       status.value = (await apiFetch<{ data: Status }>('/billing/subscription')).data;
     } catch {
       status.value = null; // the dashboard still works without the meters
     }
-  });
+  }
+
+  watch(isOnline, (online) => { if (online) load(); });
+  onMounted(() => { load(); eventBus?.on('refreshData', load); });
+  onUnmounted(() => eventBus?.off('refreshData', load));
 </script>
