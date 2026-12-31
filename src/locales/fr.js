@@ -465,6 +465,22 @@ export default {
     "body": "À la fin, vous gardez toutes vos données avec l’offre Gratuite (100 produits, 1 site). Choisissez une offre pour rester en Pro.",
     "choose": "Choisir une offre"
   },
+  "setupChecklist": {
+    "title": "Bien démarrer",
+    "progress": "{done} sur {total} terminés",
+    "pro": "Pro",
+    "open": "Aller",
+    "product": "Ajoutez votre premier produit",
+    "productHint": "Tout le reste commence ici.",
+    "stockEntry": "Enregistrez une entrée de stock",
+    "stockEntryHint": "Réceptionnez du stock pour des quantités et alertes de stock bas justes.",
+    "labels": "Étiquetez vos produits",
+    "labelsHint": "Imprimez des étiquettes QR depuis l’app mobile, ou ajoutez un code-barres à un produit.",
+    "teammate": "Invitez un coéquipier",
+    "teammateHint": "Partagez le travail. Les invitations sont dans votre profil.",
+    "mercadolibre": "Connectez Mercado Libre",
+    "mercadolibreHint": "Gardez le stock de vos annonces synchronisé automatiquement."
+  },
   "usage": {
     "title": "Utilisation : {plan}",
     "products": "Produits",
