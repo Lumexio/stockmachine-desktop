@@ -472,6 +472,22 @@ export default {
     "body": "When it ends you keep all your data on the Free plan (100 products, 1 location). Choose a plan to keep Pro.",
     "choose": "Choose a plan"
   },
+  "setupChecklist": {
+    "title": "Get set up",
+    "progress": "{done} of {total} done",
+    "pro": "Pro",
+    "open": "Go",
+    "product": "Add your first product",
+    "productHint": "Everything else starts here.",
+    "stockEntry": "Record a stock entry",
+    "stockEntryHint": "Receive stock so quantities and low-stock alerts are right.",
+    "labels": "Label your products",
+    "labelsHint": "Print QR labels from the mobile app, or add a barcode to a product.",
+    "teammate": "Invite a teammate",
+    "teammateHint": "Share the work. Invitations are on your profile.",
+    "mercadolibre": "Connect Mercado Libre",
+    "mercadolibreHint": "Keep your listings' stock in sync automatically."
+  },
   "usage": {
     "title": "{plan} usage",
     "products": "Products",
