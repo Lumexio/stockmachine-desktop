@@ -39,11 +39,19 @@ describe('PlanUsageCard', () => {
     expect(card.find('[data-test="usage-nudge"]').exists()).toBe(false);
   });
 
-  it('nudges owners at 80% and says new additions pause at the limit', async () => {
+  it('stays quiet while only some limits are full, as on a new Free account', async () => {
+    apiFetch.mockResolvedValue(status('free', { products: 2, locations: 1, accounts: 1 }));
+    expect((await mountAs('owner')).find('[data-test="usage-nudge"]').exists()).toBe(false);
+  });
+
+  it('warns once every limit is at 80% and says new additions pause when all are full', async () => {
     apiFetch.mockResolvedValue(status('free', { products: 85, locations: 1, accounts: 1 }));
+    expect((await mountAs('owner')).find('[data-test="usage-nudge"]').classes()).toContain('text-warning');
+
+    apiFetch.mockResolvedValue(status('free', { products: 100, locations: 1, accounts: 1 }));
     const card = await mountAs('owner');
     const nudge = card.find('[data-test="usage-nudge"]');
-    expect(nudge.classes()).toContain('text-error'); // locations and accounts are full on Free
+    expect(nudge.classes()).toContain('text-error');
     expect(nudge.text()).toContain('new additions are paused');
     expect(card.find('[data-test="usage-upgrade"]').exists()).toBe(true);
   });
@@ -52,7 +60,7 @@ describe('PlanUsageCard', () => {
     apiFetch.mockResolvedValue(status('free', { products: 95, locations: 1, accounts: 1 }));
     expect((await mountAs('member')).find('[data-test="usage-upgrade"]').exists()).toBe(false);
 
-    apiFetch.mockResolvedValue(status('max', { products: 4500, locations: 2, accounts: 3 }));
+    apiFetch.mockResolvedValue(status('max', { products: 4500, locations: 9, accounts: 45 }));
     const max = await mountAs('owner');
     expect(max.find('[data-test="usage-nudge"]').exists()).toBe(true);
     expect(max.find('[data-test="usage-upgrade"]').exists()).toBe(false);
