@@ -14,7 +14,7 @@
           <v-progress-linear :model-value="meter.percent" :color="meter.color" height="8" rounded :aria-label="i18n.t(`usage.${meter.key}`)" />
         </v-col>
       </v-row>
-      <!-- At 80% of any limit, say so before the limit stops the next addition. -->
+      <!-- Only once every limit is at 80%: on Free one location and one account are full from day one. -->
       <v-alert v-if="nearLimit" :type="atLimit ? 'error' : 'warning'" variant="tonal" class="mt-4" data-test="usage-nudge">
         <div class="d-flex flex-wrap align-center ga-3">
           <span class="flex-grow-1">{{ i18n.t(`usage.${atLimit ? 'atLimit' : 'nearLimit'}${status.plan_id === 'max' ? 'Max' : ''}`) }}</span>
@@ -56,8 +56,8 @@
       return { ...meter, percent, color: percent >= 100 ? 'error' : percent >= 80 ? 'warning' : 'primary' };
     });
   });
-  const nearLimit = computed(() => meters.value.some((meter) => meter.percent >= 80));
-  const atLimit = computed(() => meters.value.some((meter) => meter.percent >= 100));
+  const nearLimit = computed(() => meters.value.every((meter) => meter.percent >= 80));
+  const atLimit = computed(() => meters.value.every((meter) => meter.percent >= 100));
   // Only owners and admins can change the plan, and Max has nothing above it.
   const canUpgrade = computed(() => status.value?.plan_id !== 'max' && ['owner', 'admin'].includes(auth.user?.role ?? ''));
 
