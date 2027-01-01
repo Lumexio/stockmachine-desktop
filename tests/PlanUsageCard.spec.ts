@@ -44,7 +44,11 @@ describe('PlanUsageCard', () => {
     expect((await mountAs('owner')).find('[data-test="usage-nudge"]').exists()).toBe(false);
   });
 
-  it('warns once every limit is at 80% and says new additions pause when all are full', async () => {
+  it('warns once every limit is at 80%, and says additions are paused once products are full', async () => {
+    apiFetch.mockResolvedValue(status('max', { products: 4500, locations: 9, accounts: 45 }));
+    expect((await mountAs('owner')).find('[data-test="usage-nudge"]').classes()).toContain('text-warning');
+
+    // Free's one location and one account are full from day one, but products still have room.
     apiFetch.mockResolvedValue(status('free', { products: 85, locations: 1, accounts: 1 }));
     expect((await mountAs('owner')).find('[data-test="usage-nudge"]').classes()).toContain('text-warning');
 
