@@ -44,11 +44,11 @@ describe('PlanUsageCard', () => {
     expect((await mountAs('owner')).find('[data-test="usage-nudge"]').exists()).toBe(false);
   });
 
-  it('warns once every limit is at 80% and says new additions pause when all are full', async () => {
-    apiFetch.mockResolvedValue(status('free', { products: 85, locations: 1, accounts: 1 }));
+  it('warns once every limit is at 80%, and says additions are paused once any of them is full', async () => {
+    apiFetch.mockResolvedValue(status('max', { products: 4500, locations: 9, accounts: 45 }));
     expect((await mountAs('owner')).find('[data-test="usage-nudge"]').classes()).toContain('text-warning');
 
-    apiFetch.mockResolvedValue(status('free', { products: 100, locations: 1, accounts: 1 }));
+    apiFetch.mockResolvedValue(status('free', { products: 85, locations: 1, accounts: 1 }));
     const card = await mountAs('owner');
     const nudge = card.find('[data-test="usage-nudge"]');
     expect(nudge.classes()).toContain('text-error');
